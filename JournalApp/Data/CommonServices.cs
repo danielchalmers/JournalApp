@@ -1,4 +1,4 @@
-﻿using MudBlazor;
+using MudBlazor;
 using MudBlazor.Services;
 
 namespace JournalApp.Data;
@@ -24,6 +24,7 @@ public static class CommonServices
         services.AddSingleton<AppDbSeeder>();
         services.AddSingleton<HapticFeedbackService>();
         services.AddSingleton<KeyEventService>();
+        services.AddSingleton<AppActionService>();
         services.AddSingleton<PreferenceService>();
         services.AddSingleton<CalendarService>();
         services.AddSingleton<DataPointService>();

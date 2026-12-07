@@ -1,0 +1,90 @@
+@namespace JournalApp.Tests
+@inherits JaTestContext
+
+@code {
+    // Launcher shortcuts arrive from the platform at any moment: before the first page exists, on any page, or over an open dialog.
+    static readonly string Today = DateOnly.FromDateTime(DateTime.Now).ToString("yyyyMMdd");
+
+    public override async Task InitializeAsync()
+    {
+        await base.InitializeAsync();
+
+        AddDbContext();
+        Services.GetService<AppDbSeeder>().SeedCategories();
+    }
+
+    IRenderedComponent<MainLayout> RenderHome() => Render<MainLayout>(
+    @<MainLayout>
+        <Body>
+            <Index />
+        </Body>
+    </MainLayout>
+    );
+
+    [Theory]
+    [InlineData(AppActionService.Trends, "trends")]
+    [InlineData(AppActionService.Calendar, "calendar")]
+    public void PageShortcut_WhileOpen_NavigatesToToday(string action, string route)
+    {
+        var actions = Services.GetService<AppActionService>();
+        var navigation = Services.GetService<NavigationManager>();
+        var layout = RenderHome();
+
+        actions.Request(action);
+
+        layout.WaitForAssertion(() => navigation.Uri.Should().EndWith($"/{route}/{Today}"));
+        actions.Pending.Should().BeNull();
+    }
+
+    [Fact]
+    public void PageShortcut_FromColdStart_NavigatesAfterFirstRender()
+    {
+        var actions = Services.GetService<AppActionService>();
+        var navigation = Services.GetService<NavigationManager>();
+
+        actions.Request(AppActionService.Trends);
+        var layout = RenderHome();
+
+        layout.WaitForAssertion(() => navigation.Uri.Should().EndWith($"/trends/{Today}"));
+    }
+
+    [Fact]
+    public void NewNoteShortcut_WhileOpen_OpensTheNoteDialog()
+    {
+        var actions = Services.GetService<AppActionService>();
+        var layout = RenderHome();
+
+        actions.Request(AppActionService.NewNote);
+
+        layout.WaitForAssertion(() => layout.FindAll(".mud-dialog").Should().ContainSingle());
+        actions.Pending.Should().BeNull();
+    }
+
+    [Fact]
+    public void NewNoteShortcut_FromColdStart_OpensTheNoteDialog()
+    {
+        var actions = Services.GetService<AppActionService>();
+
+        actions.Request(AppActionService.NewNote);
+        var layout = RenderHome();
+
+        layout.WaitForAssertion(() => layout.FindAll(".mud-dialog").Should().ContainSingle());
+        actions.Pending.Should().BeNull();
+    }
+
+    [Fact]
+    public void Shortcut_OverAnOpenDialog_IsDroppedSoTheDialogKeepsItsWork()
+    {
+        var actions = Services.GetService<AppActionService>();
+        var navigation = Services.GetService<NavigationManager>();
+        var layout = RenderHome();
+        var uri = navigation.Uri;
+
+        // A dialog registers a back action while it is open.
+        Services.GetService<KeyEventService>().Entered(() => { });
+        actions.Request(AppActionService.Trends);
+
+        layout.WaitForAssertion(() => actions.Pending.Should().BeNull());
+        navigation.Uri.Should().Be(uri);
+    }
+}

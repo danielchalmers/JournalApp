@@ -2,6 +2,7 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject KeyEventService KeyEventService
+@inject AppActionService AppActionService
 @inject PreferenceService PreferenceService
 @inject NavigationManager NavigationManager
 @inject ILogger<MainLayout> logger
@@ -58,6 +59,53 @@
 
         // All pages have been reloaded so we should clear any leftover subscriptions.
         KeyEventService.ResetStack();
+
+        AppActionService.Requested += OnAppActionRequested;
+    }
+
+    void OnAppActionRequested() => InvokeAsync(HandleAppAction);
+
+    // A launcher shortcut either arrived while the app was open, or was waiting from a cold start for the first page to be on screen.
+    void HandleAppAction()
+    {
+        var action = AppActionService.Pending;
+        if (action == null)
+            return;
+
+        var isHome = IsHome(new Uri(NavigationManager.Uri).AbsolutePath);
+
+        // Every page above home holds one back action for itself, so anything more is a dialog or menu with work in it that a shortcut shouldn't throw away.
+        if (KeyEventService.CurrentDepth > (isHome ? 0 : 1))
+        {
+            logger.LogInformation("Ignoring app action {Action} because something is open", action);
+            AppActionService.Take();
+            return;
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.Now);
+
+        switch (action)
+        {
+            case AppActionService.NewNote:
+                // Home writes the note; it picks the shortcut up itself, either right now or as it loads.
+                if (!isHome)
+                    NavigationManager.NavigateTo("/", false, true);
+                break;
+
+            case AppActionService.Trends:
+                AppActionService.Take();
+                NavigationManager.NavigateTo($"/trends/{today:yyyyMMdd}", false, true);
+                break;
+
+            case AppActionService.Calendar:
+                AppActionService.Take();
+                NavigationManager.NavigateTo($"/calendar/{today:yyyyMMdd}", false, true);
+                break;
+
+            default:
+                AppActionService.Take();
+                break;
+        }
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -66,6 +114,7 @@
         {
             _hasInitiallyRendered = true;
             logger.LogInformation("Blazor layout first render completed");
+            HandleAppAction();
         }
     }
 
@@ -78,5 +127,6 @@
     public void Dispose()
     {
         PreferenceService.ThemeChanged -= OnThemeChanged;
+        AppActionService.Requested -= OnAppActionRequested;
     }
 }

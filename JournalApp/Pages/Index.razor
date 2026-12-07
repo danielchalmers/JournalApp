@@ -6,6 +6,7 @@
 @inject ILogger<Index> logger
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject AppDataUIService AppDataUIService
+@inject AppActionService AppActionService
 @inject IShare Share
 @inject IBrowser Browser
 
@@ -134,6 +135,7 @@
     DateTimeOffset _stoppedDate;
     MudMenu _menu;
     bool _menuOpen;
+    bool _newNoteRequested;
 
     [Parameter]
     public string OpenToDateString { get; set; }
@@ -173,6 +175,10 @@
         await GoToDay(date, "initial-load");
         dayLoadStopwatch.Stop();
 
+        // A home page that is only now loading has nothing open on it, and the page being left may not have given up its back action yet, so the depth isn't checked here.
+        AppActionService.Requested += OnAppActionRequested;
+        TakeNewNoteAction(checkDepth: false);
+
         sw.Stop();
         logger.LogInformation(
             "Home initialized in {ElapsedMilliseconds}ms (route date: {RouteDate}, open date: {OpenDate}, date source: {DateSource}, day load: {DayLoadMilliseconds}ms)",
@@ -210,6 +216,39 @@
                 logger.LogDebug($"Not switching to current day because {KeyEventService.CurrentDepth} dialogs are open");
             }
         }
+    }
+
+    void OnAppActionRequested() => InvokeAsync(() =>
+    {
+        TakeNewNoteAction();
+        StateHasChanged();
+    });
+
+    // The New note shortcut is claimed here and opened after the next render, so the dialog never opens over a page that hasn't drawn yet.
+    void TakeNewNoteAction(bool checkDepth = true)
+    {
+        if (IsLeaving || IsDisposed || AppActionService.Pending != AppActionService.NewNote || (checkDepth && KeyEventService.CurrentDepth != 0))
+            return;
+
+        AppActionService.Take();
+        _newNoteRequested = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (!_newNoteRequested)
+            return;
+
+        _newNoteRequested = false;
+
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        if (_day.Date != today)
+            await GoToDay(today, "new-note-shortcut");
+
+        await NewNote();
+        StateHasChanged();
     }
 
     // The menu is an overlay, so the back button should close it the same way it closes a dialog instead of leaving the app.
@@ -387,6 +426,7 @@
     protected override void Dispose(bool disposing)
     {
         logger.LogDebug("Disposing");
+        AppActionService.Requested -= OnAppActionRequested;
         base.Dispose(disposing);
 
         db?.Dispose();

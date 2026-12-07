@@ -5,6 +5,7 @@ using JournalApp.Platforms.Android;
 
 namespace JournalApp;
 
+[IntentFilter([Platform.Intent.ActionAppAction], Categories = [global::Android.Content.Intent.CategoryDefault])]
 [Activity(Theme = "@style/Maui.SplashTheme", LaunchMode = LaunchMode.SingleInstance, MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
@@ -44,6 +45,13 @@ public class MainActivity : MauiAppCompatActivity
 
         _keyEventService.DepthChanged += UpdateBackCallback;
         UpdateBackCallback();
+    }
+
+    // MAUI forwards a shortcut tapped while the app is running by itself, but one that launches the app is only read from the activity here.
+    protected override void OnResume()
+    {
+        base.OnResume();
+        Platform.OnResume(this);
     }
 
     protected override void OnDestroy()

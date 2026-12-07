@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui;
 using JournalApp.Data;
 
 namespace JournalApp;
@@ -20,6 +20,15 @@ public static class MauiProgram
             .UseMauiCommunityToolkit()
             .ConfigureFonts(fonts => fonts.AddFont("Roboto-Regular.ttf", "RobotoRegular"));
 #pragma warning restore CA1416
+
+#if ANDROID
+        // Long-press shortcuts on the launcher icon. Windows would show these in the jump list, but only for a packaged app, which this isn't.
+        builder.ConfigureEssentials(essentials => essentials
+            .AddAppAction(AppActionService.NewNote, "New note", icon: "shortcut_note")
+            .AddAppAction(AppActionService.Trends, "Trends", icon: "shortcut_trends")
+            .AddAppAction(AppActionService.Calendar, "Calendar", icon: "shortcut_calendar")
+            .OnAppAction(action => IPlatformApplication.Current.Services.GetRequiredService<AppActionService>().Request(action.Id)));
+#endif
 
         // Enable Blazor WebView.
         builder.Services.AddMauiBlazorWebView();
