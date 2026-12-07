@@ -27,6 +27,21 @@ public sealed class AppActionService(ILogger<AppActionService> logger)
     }
 
     /// <summary>
+    /// Raises the on-screen keyboard for whatever the page has focused.
+    /// The WebView only does that by itself when the focus follows a touch, and a shortcut that opens straight into a text field isn't one.
+    /// </summary>
+    public void ShowKeyboard()
+    {
+#if ANDROID
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (Platform.CurrentActivity?.Window is { } window)
+                AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView).Show(AndroidX.Core.View.WindowInsetsCompat.Type.Ime());
+        });
+#endif
+    }
+
+    /// <summary>
     /// Claims the waiting shortcut so nothing else handles it too.
     /// </summary>
     public string Take()

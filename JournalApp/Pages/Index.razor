@@ -247,6 +247,9 @@
         if (_day.Date != today)
             await GoToDay(today, "new-note-shortcut");
 
+        // The editor focuses its text field as it opens, so the keyboard is asked for just after that.
+        _ = Task.Delay(350).ContinueWith(_ => AppActionService.ShowKeyboard());
+
         await NewNote();
         StateHasChanged();
     }
