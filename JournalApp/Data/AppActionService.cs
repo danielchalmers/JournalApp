@@ -35,11 +35,34 @@ public sealed class AppActionService(ILogger<AppActionService> logger)
 #if ANDROID
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            if (Platform.CurrentActivity?.Window is { } window)
-                AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView).Show(AndroidX.Core.View.WindowInsetsCompat.Type.Ime());
+            if (Platform.CurrentActivity?.Window is not { } window || FindWebView(window.DecorView) is not { } webView)
+                return;
+
+            // Coming in from the launcher the WebView doesn't hold native focus, and without it the keyboard opens with no field to type into.
+            webView.RequestFocus();
+            AndroidX.Core.View.WindowCompat.GetInsetsController(window, webView).Show(AndroidX.Core.View.WindowInsetsCompat.Type.Ime());
         });
 #endif
     }
+
+#if ANDROID
+    static Android.Webkit.WebView FindWebView(Android.Views.View view)
+    {
+        if (view is Android.Webkit.WebView webView)
+            return webView;
+
+        if (view is Android.Views.ViewGroup group)
+        {
+            for (var i = 0; i < group.ChildCount; i++)
+            {
+                if (FindWebView(group.GetChildAt(i)) is { } found)
+                    return found;
+            }
+        }
+
+        return null;
+    }
+#endif
 
     /// <summary>
     /// Claims the waiting shortcut so nothing else handles it too.
