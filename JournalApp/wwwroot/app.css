@@ -93,6 +93,9 @@ textarea,
 /* Clip rather than hidden, so this does not become a scroll container and the sticky header keeps working. */
 .page {
   overflow-x: clip;
+  /* In landscape the cutout and a three-button navigation bar sit at the sides. */
+  padding-left: var(--ja-inset-left);
+  padding-right: var(--ja-inset-right);
 }
 
 /* M3 small top app bar: 64dp tall, title-large title, trailing icons on the neutral action color. */
@@ -137,8 +140,10 @@ textarea,
   display: flex;
   flex-direction: column;
   /* The header runs up under the status bar and pads its own content clear of it, so the bar always sits on the header's tone. */
-  padding: var(--ja-inset-top) 0 0 !important;
-  margin: 0 !important;
+  /* Its fill also runs out under the side insets, while its content keeps to the same centered column as the page body on a wide screen. */
+  --ja-header-gutter: max(0px, calc((100% - 960px) / 2));
+  padding: var(--ja-inset-top) calc(var(--ja-inset-right) + var(--ja-header-gutter)) 0 calc(var(--ja-inset-left) + var(--ja-header-gutter)) !important;
+  margin: 0 calc(-1 * var(--ja-inset-right)) 0 calc(-1 * var(--ja-inset-left)) !important;
   top: 0 !important;
   position: sticky !important;
   background-color: var(--mud-palette-background);
@@ -538,9 +543,6 @@ label.mud-switch.mud-disabled .mud-switch-span {
 /* Give the document scroll room so content can move up out from under the keyboard. */
 body {
   padding-bottom: var(--keyboard-inset, 0px);
-  /* In landscape the cutout and a three-button navigation bar sit at the sides. */
-  padding-left: var(--ja-inset-left);
-  padding-right: var(--ja-inset-right);
 }
 
 /* The 3-button navigation bar is transparent, so fade the page out behind it to keep the buttons readable over scrolling content. */
@@ -678,7 +680,7 @@ body::after {
 
 /* M3 modal bottom sheet: full width on the bottom edge, extra-large top corners, a drag handle, and padding that clears the navigation bar it sits over. */
 .mud-dialog-container:has(> .bottom-sheet) {
-  padding: 0;
+  padding: 0 var(--ja-inset-right) 0 var(--ja-inset-left);
   align-items: flex-end;
 }
 
