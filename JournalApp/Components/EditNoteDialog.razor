@@ -1,10 +1,10 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @inject ILogger<EditNoteDialog> logger
 @inject IDialogService DialogService
 @inject KeyEventService KeyEventService
 @inject HapticFeedbackService HapticFeedback
 
-<MudDialog DefaultFocus="DefaultFocus.FirstChild" OnBackdropClick="Submit">
+<MudDialog DefaultFocus="DefaultFocus.FirstChild" OnBackdropClick="@(() => Submit())">
     <TitleContent>
         <MudText Typo="Typo.h6">@Title</MudText>
     </TitleContent>
@@ -16,7 +16,7 @@
     <DialogActions>
         <MudButton Class="cancel-button" OnClick="Cancel" Color="Color.Primary">Cancel</MudButton>
 
-        <MudButton Class="submit-button" OnClick="Submit" Color="Color.Primary">Submit</MudButton>
+        <MudButton Class="submit-button" OnClick="@(() => Submit())" Color="Color.Primary">Save</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -61,7 +61,7 @@
     {
         base.OnInitialized();
 
-        KeyEventService.Entered(() => Submit());
+        KeyEventService.Entered(() => Submit(fromBackButton: true));
     }
 
     void Cancel()
@@ -69,7 +69,7 @@
         KeyEventService.CancelDialog(MudDialog);
     }
 
-    void Submit()
+    void Submit(bool fromBackButton = false)
     {
         Point.Text = Text;
 
@@ -81,7 +81,9 @@
         else
         {
             logger.LogInformation("Submitting note");
-            HapticFeedback.Confirm();
+            // The system already plays its own haptic for the back button or gesture, so a second one from here reads as a double buzz.
+            if (!fromBackButton)
+                HapticFeedback.Confirm();
         }
 
         KeyEventService.CloseDialog(MudDialog, true);

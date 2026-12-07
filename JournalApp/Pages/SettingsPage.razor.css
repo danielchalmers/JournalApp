@@ -4,44 +4,36 @@
   gap: 16px;
 }
 
-/* M3E grouped list, like the home timeline: every setting is its own tonal row, and the first and last rows carry the large group radius. */
-.settings-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+/* A switch row is one label, so the text block and the switch share the row and the whole thing toggles. */
+::deep .settings-item > .mud-input-control {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-::deep .settings-item {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background-color: var(--mud-palette-surface);
-  border-radius: var(--ja-shape-sm);
-  padding: 14px 16px;
+::deep .settings-item label.mud-switch {
+  margin: 0;
+  gap: 16px;
 }
 
-::deep .settings-item:first-child {
-  border-top-left-radius: var(--ja-shape-lg-increased);
-  border-top-right-radius: var(--ja-shape-lg-increased);
+::deep .settings-item label.mud-switch > .mud-typography {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-::deep .settings-item:last-child {
-  border-bottom-left-radius: var(--ja-shape-lg-increased);
-  border-bottom-right-radius: var(--ja-shape-lg-increased);
+::deep .settings-alert {
+  margin-bottom: 8px;
+  border-radius: var(--ja-shape-md);
 }
 
-::deep .settings-item-title {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.loading-container {
-  display: flex;
-  justify-content: center;
-}
-
-::deep .loading-spinner {
-  height: 33vw;
-  width: 33vw;
-  margin-top: 10vh;
+/* The license is long preformatted text, so it wraps inside the row and stays small. */
+.credits-text {
+  margin: 0;
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mud-palette-text-secondary);
+  user-select: text;
 }

@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @page "/settings"
 @implements IDisposable
 @inherits JaPage
@@ -6,32 +6,33 @@
 @inject AppDataUIService AppDataUIService
 @inject IFilePicker FilePicker
 @inject HapticFeedbackService HapticFeedback
+@inject IClipboard Clipboard
 
-@if (_busy)
-{
-    @* TODO: Replace with separate page so we can change state of inline fields and have it updated properly in settings *@
-    <div class="loading-container">
-        <MudProgressCircular Class="loading-spinner" Color="Color.Primary" Indeterminate />
+<header class="page-header">
+    <div class="page-toolbar">
+        <MudIconButton Icon="@Icons.Material.Rounded.ArrowBack" aria-label="Go home" OnClick="Close" />
+
+        <MudText Typo="Typo.h6">Settings</MudText>
     </div>
-}
-else
-{
-    <header class="page-header">
-        <div class="page-toolbar">
-            <MudIconButton Icon="@Icons.Material.Rounded.ArrowBack" aria-label="Go home" OnClick="Close" />
+</header>
 
-            <MudText Typo="Typo.h6">Settings</MudText>
+<main class="page-body">
+    @if (_busy)
+    {
+        @* TODO: Replace with separate page so we can change state of inline fields and have it updated properly in settings *@
+        <div class="empty-state loading-container">
+            <MudProgressCircular Color="Color.Primary" Indeterminate />
         </div>
-    </header>
-
-    <main class="page-body">
+    }
+    else
+    {
         <div class="settings-group-list">
             <section>
                 <MudText Class="list-group-title">Personalization</MudText>
 
-                <div class="settings-group">
-                    <div class="settings-item">
-                        <MudText Class="settings-item-title">Theme</MudText>
+                <div class="settings-group ja-group">
+                    <div class="settings-item ja-row ja-row-stacked">
+                        <MudText Class="ja-row-title">Theme</MudText>
 
                         <MudToggleGroup T="AppTheme" Value="PreferenceService.SelectedAppTheme" ValueChanged="SelectedAppThemeChanged" SelectionMode="SelectionMode.SingleSelection" Size="Size.Small" Delimiters="false" aria-label="Theme for entire app">
                             <MudToggleItem T="AppTheme" Value="@(AppTheme.Light)">Light</MudToggleItem>
@@ -40,13 +41,23 @@ else
                         </MudToggleGroup>
                     </div>
 
-                    <div class="settings-item">
+                    <div class="settings-item ja-row">
                         <MudSwitch T="bool" Value="PreferenceService.SupportsDeviceColors && PreferenceService.UseDeviceColors" ValueChanged="UseDeviceColorsChanged"
-                                   Disabled="!PreferenceService.SupportsDeviceColors" Color="Color.Primary" aria-label="Color the app from your device wallpaper">Use device colors</MudSwitch>
+                                   Disabled="!PreferenceService.SupportsDeviceColors" Color="Color.Primary" aria-label="Color the app from your device wallpaper">
+                            <span class="ja-row-text">
+                                <span class="ja-row-title">Use device colors</span>
+                                <span class="ja-row-subtitle">Match the app to your wallpaper</span>
+                            </span>
+                        </MudSwitch>
                     </div>
 
-                    <div class="settings-item">
-                        <MudSwitch T="bool" Value="PreferenceService.HideNotes" ValueChanged="HideNotesChanged" Color="Color.Primary" aria-label="Hide the notes section on the home page">Hide "Today's notes"</MudSwitch>
+                    <div class="settings-item ja-row">
+                        <MudSwitch T="bool" Value="PreferenceService.HideNotes" ValueChanged="HideNotesChanged" Color="Color.Primary" aria-label="Hide the notes section on the home page">
+                            <span class="ja-row-text">
+                                <span class="ja-row-title">Hide notes</span>
+                                <span class="ja-row-subtitle">Leave the notes section off the home page</span>
+                            </span>
+                        </MudSwitch>
                     </div>
                 </div>
             </section>
@@ -54,84 +65,67 @@ else
             <section>
                 <MudText Class="list-group-title">Data & backups</MudText>
 
-                <div class="settings-group">
-                    <div class="settings-item">
-                        @if ((DateTimeOffset.Now - PreferenceService.LastExportDate) > TimeSpan.FromDays(180))
-                        {
-                            <MudAlert Severity="Severity.Info">
-                                It's been a while since your last backup. Consider exporting your data to keep it safe.
-                            </MudAlert>
-                        }
+                @if ((DateTimeOffset.Now - PreferenceService.LastExportDate) > TimeSpan.FromDays(180))
+                {
+                    <MudAlert Class="settings-alert" Severity="Severity.Info">
+                        It's been a while since your last backup. Consider exporting your data to keep it safe.
+                    </MudAlert>
+                }
 
-                        <MudText Typo="Typo.body2">Last backup: @(PreferenceService.LastExportDate.ToString("d"))</MudText>
+                <div class="settings-group ja-group">
+                    <ListRow Class="settings-item export-button" Icon="@Icons.Material.Rounded.Upload" Title="Export data"
+                             Subtitle="@($"Last backup: {PreferenceService.LastExportDate:d}")" OnClick="StartExport" />
 
-                        <MudButtonGroup Variant="Variant.Outlined" FullWidth>
-                            <MudButton StartIcon="@Icons.Material.Rounded.Upload" OnClick="StartExport">Export data</MudButton>
-
-                            <MudButton StartIcon="@Icons.Material.Rounded.Download" OnClick="PickAndStartImport">Import data</MudButton>
-                        </MudButtonGroup>
-                    </div>
+                    <ListRow Class="settings-item import-button" Icon="@Icons.Material.Rounded.Download" Title="Import data"
+                             Subtitle="Restore from a backup file" OnClick="PickAndStartImport" />
                 </div>
             </section>
 
             <section>
                 <MudText Class="list-group-title">Safety</MudText>
 
-                <div class="settings-group">
-                    <div class="settings-item">
-                        <MudText Typo="Typo.body2">
-                            Your coping strategies and sources of support that can be used in a crisis.
-                        </MudText>
-
-                        <MudButton StartIcon="@Icons.Material.Rounded.HealthAndSafety" OnClick="SetUpSafetyPlan" Variant="Variant.Outlined" FullWidth>
-                            Set up Safety Plan
-                        </MudButton>
-                    </div>
+                <div class="settings-group ja-group">
+                    <ListRow Class="settings-item" Icon="@Icons.Material.Rounded.HealthAndSafety" Title="Safety Plan"
+                             Subtitle="Your coping strategies and sources of support that can be used in a crisis"
+                             TrailingIcon="@Icons.Material.Rounded.ChevronRight" OnClick="SetUpSafetyPlan" />
                 </div>
             </section>
 
             <section>
                 <MudText Class="list-group-title">About</MudText>
 
-                <div class="settings-group">
-                    <div class="settings-item">
-                        <MudCopyText Text="@($"Journal App {ThisAssembly.AssemblyInformationalVersion}")" />
-                    </div>
-                    <div class="settings-item">
-                        <MudCopyText Text="@GetDeviceText()" />
-                    </div>
-                    <div class="settings-item">
-                        <MudLink Href="https://github.com/danielchalmers/JournalApp/issues" StartIcon="@Icons.Material.Rounded.Feedback">Submit feedback</MudLink>
-                    </div>
-                    <div class="settings-item">
-                        <MudLink Href="https://play.google.com/store/apps/details?id=com.danielchalmers.journalapp" StartIcon="@Icons.Material.Rounded.Shop">View on Play Store</MudLink>
-                    </div>
-                    <div class="settings-item">
-                        <MudLink Href="https://github.com/danielchalmers/JournalApp" StartIcon="@Icons.Material.Rounded.Code">View source code</MudLink>
-                    </div>
-                </div>
-            </section>
+                <div class="settings-group ja-group">
+                    <ListRow Class="settings-item" Icon="@Icons.Material.Rounded.Info" Title="Journal App"
+                             Subtitle="@VersionText" TrailingIcon="@Icons.Material.Rounded.ContentCopy"
+                             AriaLabel="Copy version details to clipboard" OnClick="CopyVersion" />
 
-            <section>
-                <MudText Class="list-group-title">Credits</MudText>
+                    <ListRow Class="settings-item" Icon="@Icons.Material.Rounded.Feedback" Title="Send feedback"
+                             Subtitle="Report a problem or suggest an idea" TrailingIcon="@Icons.Material.Rounded.OpenInNew"
+                             Href="https://github.com/danielchalmers/JournalApp/issues" />
 
-                <div class="settings-group">
-                    <div class="settings-item">
-                        <MudTextField T="string" Text="@CreditsText" Typo="Typo.body2" ReadOnly Underline="false"
-                                      Sizing="InputSizing.Auto" MaxLines="_creditsExpanded ? 0 : 10" FullWidth />
+                    <ListRow Class="settings-item" Icon="@Icons.Material.Rounded.Shop" Title="View on Play Store"
+                             TrailingIcon="@Icons.Material.Rounded.OpenInNew"
+                             Href="https://play.google.com/store/apps/details?id=com.danielchalmers.journalapp" />
 
-                        @if (!_creditsExpanded)
-                        {
-                            <MudLink OnClick="() => _creditsExpanded = true" StartIcon="@Icons.Material.Rounded.ExpandMore">
-                                Expand credits
-                            </MudLink>
-                        }
-                    </div>
+                    <ListRow Class="settings-item" Icon="@Icons.Material.Rounded.Code" Title="View source code"
+                             TrailingIcon="@Icons.Material.Rounded.OpenInNew"
+                             Href="https://github.com/danielchalmers/JournalApp" />
+
+                    <ListRow Class="settings-item credits-toggle" Icon="@Icons.Material.Rounded.Gavel" Title="License and credits"
+                             TrailingIcon="@(_creditsExpanded ? Icons.Material.Rounded.ExpandLess : Icons.Material.Rounded.ExpandMore)"
+                             OnClick="() => _creditsExpanded = !_creditsExpanded" />
+
+                    @if (_creditsExpanded)
+                    {
+                        <div class="settings-item ja-row">
+                            <pre class="credits-text">@CreditsText</pre>
+                        </div>
+                    }
                 </div>
             </section>
         </div>
-    </main>
-}
+    }
+</main>
 
 @code {
     bool _busy;
@@ -254,6 +248,10 @@ else
             _busy = false;
         }
     }
+
+    static string VersionText => $"{ThisAssembly.AssemblyInformationalVersion} on {GetDeviceText()}";
+
+    Task CopyVersion() => Clipboard.SetTextAsync($"Journal App {VersionText}");
 
     static string GetDeviceText()
     {

@@ -35,6 +35,10 @@
 
     private string GetContentClass()
     {
+        // Days that haven't happened yet can't be opened, so they are drawn as disabled.
+        if (Day.Date > DateOnly.FromDateTime(DateTime.Now))
+            return "calendar-day-content calendar-day-empty calendar-day-future";
+
         return Day.Emoji == null 
             ? "calendar-day-content calendar-day-empty" 
             : "calendar-day-content calendar-day-with-mood";

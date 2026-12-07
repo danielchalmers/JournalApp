@@ -211,15 +211,24 @@ public sealed partial class PreferenceService : IPreferences, IDisposable
         var surface = IsDarkMode ? GetTheme().PaletteDark.Background : GetTheme().PaletteLight.Background;
         var background = Color.FromRgb(surface.R, surface.G, surface.B);
 
-        // On Android 15 and up the system bars are transparent, so what shows behind them is this page background rather than any status bar color we set.
+        // The first frames, before the web layer has painted, show this page background through the transparent WebView.
         if (_application.Windows.Count > 0 && _application.Windows[0].Page is ContentPage page)
             page.BackgroundColor = background;
 
         if (OperatingSystem.IsAndroid())
         {
-            // Still needed below Android 15, where the status bar has its own color instead of showing the page through.
-            StatusBar.SetColor(background);
+            // On Android 15 and up the window is edge to edge and the web layer draws behind the transparent bars, so a color here would paint an opaque strip over the app's own header.
+            // Below that the status bar still has its own color, and setting it is also what keeps the system letterboxing the page there.
+            if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+                StatusBar.SetColor(background);
+
             StatusBar.SetStyle(IsDarkMode ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent);
+
+#if ANDROID
+            // The 3-button bar is transparent over the app, so its buttons have to follow the in-app theme the same way the status bar icons do.
+            if (_application.Windows.Count > 0 && _application.Windows[0].Page is ContentPage navigationPage)
+                CommunityToolkit.Maui.PlatformConfiguration.AndroidSpecific.NavigationBar.SetStyle(navigationPage, IsDarkMode ? NavigationBarStyle.LightContent : NavigationBarStyle.DarkContent);
+#endif
         }
     }
 

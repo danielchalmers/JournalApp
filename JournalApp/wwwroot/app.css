@@ -1,4 +1,4 @@
-﻿* {
+* {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -15,6 +15,14 @@ body {
   --ja-shape-lg-increased: 20px;
   --ja-shape-xl: 28px;
   --ja-shape-full: 999px;
+  /* The end caps of a connected group, sized to the segment's half height. A 999px corner next to an 8px one makes the browser scale both down together, which squares off the inner corner. */
+  --ja-shape-cap: 16px;
+
+  /* The system bars the app draws under now that the window is edge to edge. They are zero wherever the WebView is letterboxed instead. */
+  --ja-inset-top: env(safe-area-inset-top, 0px);
+  --ja-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --ja-inset-left: env(safe-area-inset-left, 0px);
+  --ja-inset-right: env(safe-area-inset-right, 0px);
 
   /* M3 Expressive motion. Spatial springs are underdamped so size, position and shape overshoot slightly. */
   --ja-motion-spatial: 300ms cubic-bezier(0.27, 1.06, 0.18, 1);
@@ -23,7 +31,6 @@ body {
 
   /* The two soft lifts the app uses: a container resting above the page, and the header once content passes under it. */
   --ja-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.10), 0 2px 6px 1px rgba(0, 0, 0, 0.07);
-  --ja-shadow-scrolled: 0 6px 10px -6px rgba(0, 0, 0, 0.16), 0 10px 24px -10px rgba(0, 0, 0, 0.10);
   /* M3 elevation level 3, which is what dialogs and menus sit at. */
   --ja-shadow-level3: 0 1px 3px rgba(0, 0, 0, 0.30), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
 }
@@ -82,7 +89,13 @@ textarea,
   min-width: 0;
 }
 
+/* The page transition slides the body sideways, which would otherwise widen the document and flash a horizontal scrollbar while it plays. */
+/* Clip rather than hidden, so this does not become a scroll container and the sticky header keeps working. */
 .page {
+  overflow-x: clip;
+  /* In landscape the cutout and a three-button navigation bar sit at the sides. */
+  padding-left: var(--ja-inset-left);
+  padding-right: var(--ja-inset-right);
 }
 
 /* M3 small top app bar: 64dp tall, title-large title, trailing icons on the neutral action color. */
@@ -94,7 +107,8 @@ textarea,
   /* Android insets the leading glyph 16dp; an icon button already carries 12dp of its own, so the row adds the last 4dp. */
   padding: 0 4px;
   box-shadow: none;
-  background-color: var(--mud-palette-background);
+  /* The header behind it owns the fill, so the toolbar retones with it once content scrolls underneath. */
+  background-color: transparent;
   color: var(--mud-palette-text-primary);
   --mud-palette-action-default: var(--mud-palette-text-secondary);
 }
@@ -103,6 +117,11 @@ textarea,
 .page-toolbar .mud-typography-h6 {
   font-size: 22px;
   font-weight: 400;
+}
+
+/* A top-level page has no navigation icon, so its title takes the 16dp leading inset itself. */
+.page-toolbar > .mud-typography:first-child {
+  padding-inline-start: 12px;
 }
 
 /* The leading navigation icon is onSurface; only the trailing icons are onSurfaceVariant. */
@@ -120,8 +139,11 @@ textarea,
   z-index: var(--mud-zindex-appbar);
   display: flex;
   flex-direction: column;
-  padding: 0 !important;
-  margin: 0 !important;
+  /* The header runs up under the status bar and pads its own content clear of it, so the bar always sits on the header's tone. */
+  /* Its fill also runs out under the side insets, while its content keeps to the same centered column as the page body on a wide screen. */
+  --ja-header-gutter: max(0px, calc((100% - 960px) / 2));
+  padding: var(--ja-inset-top) calc(var(--ja-inset-right) + var(--ja-header-gutter)) 0 calc(var(--ja-inset-left) + var(--ja-header-gutter)) !important;
+  margin: 0 calc(-1 * var(--ja-inset-right)) 0 calc(-1 * var(--ja-inset-left)) !important;
   top: 0 !important;
   position: sticky !important;
   background-color: var(--mud-palette-background);
@@ -134,8 +156,8 @@ textarea,
   padding-bottom: 8px !important;
 }
 
-/* On-scroll separation for the sticky header: a soft lift fades in once content passes underneath. */
-/* MD3 proper would retone the container instead, but that desyncs the natively colored status bar, so elevation stands in until edge-to-edge lands. */
+/* M3 on-scroll behavior for the top app bar: the container retones from surface to surfaceContainer once content passes underneath. */
+/* The header owns the status bar region, so the bar retones with it instead of desyncing. */
 @supports (animation-timeline: scroll()) {
   .page-header {
     animation: header-on-scroll linear both;
@@ -144,11 +166,12 @@ textarea,
   }
 }
 
-/* The lift carries an outlineVariant hairline as well, because a black shadow does nothing over a tone-6 dark surface. */
-/* The hairline has to come from the palette rather than a prefers-color-scheme branch: the WebView reports the OS theme, not the theme the user picked in the app. */
+/* Cards share the scrolled header's tone, so an outlineVariant hairline keeps the edge readable while one passes underneath. */
+/* Both come from the palette rather than a prefers-color-scheme branch: the WebView reports the OS theme, not the theme the user picked in the app. */
 @keyframes header-on-scroll {
   to {
-    box-shadow: 0 1px 0 var(--mud-palette-lines-default), var(--ja-shadow-scrolled);
+    background-color: var(--mud-palette-surface);
+    box-shadow: 0 1px 0 var(--mud-palette-lines-default);
   }
 }
 
@@ -157,7 +180,8 @@ textarea,
   max-width: 960px;
   margin: 0 auto !important;
   padding: 8px !important;
-  padding-bottom: 15vh !important;
+  /* Room to scroll the last row clear of the navigation bar the page now draws under. */
+  padding-bottom: calc(32px + var(--ja-inset-bottom)) !important;
   animation: fadeInUp var(--ja-motion-spatial);
 }
 
@@ -169,6 +193,30 @@ textarea,
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* M3 shared-axis motion on the horizontal axis: going deeper brings the new page in from the trailing side, coming back brings it in from the leading side. */
+/* The app's first page keeps the plain rise above, since there is nothing to come from. */
+.page-forward .page-body {
+  animation-name: shared-axis-forward;
+}
+
+.page-back .page-body {
+  animation-name: shared-axis-back;
+}
+
+@keyframes shared-axis-forward {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+
+@keyframes shared-axis-back {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
   }
 }
 
@@ -206,8 +254,20 @@ textarea,
 }
 
 /* MudBlazor pulls each segment 1px left to collapse outlined borders, which eats half of the 2dp M3E gap. */
+/* Segments share the row equally while their labels fit. With a larger system font a long label like Moderate takes the width it needs and the others split the rest, and when even that does not fit the group wraps onto a second row instead of crushing the text. */
+/* MudBlazor lays the group out as a grid of equal columns and clips it to the group's own corners, which is what squeezed the longest label and would cut off a wrapped row. */
+.mud-toggle-group {
+  display: flex !important;
+  flex-wrap: wrap;
+  overflow: visible !important;
+}
+
 .mud-toggle-group .mud-toggle-item {
+  flex: 1 1 0;
+  min-width: min-content;
   margin-left: 0 !important;
+  padding-inline: 10px !important;
+  white-space: nowrap;
 }
 
 /* Tone alone cannot separate a control from its card in light mode, where neighbouring neutral surfaces are only 1.05:1 apart. */
@@ -225,19 +285,20 @@ textarea,
 }
 
 .mud-toggle-group .mud-toggle-item:first-child {
-  border-top-left-radius: var(--ja-shape-full);
-  border-bottom-left-radius: var(--ja-shape-full);
+  border-top-left-radius: var(--ja-shape-cap);
+  border-bottom-left-radius: var(--ja-shape-cap);
 }
 
 .mud-toggle-group .mud-toggle-item:last-child {
-  border-top-right-radius: var(--ja-shape-full);
-  border-bottom-right-radius: var(--ja-shape-full);
+  border-top-right-radius: var(--ja-shape-cap);
+  border-bottom-right-radius: var(--ja-shape-cap);
 }
 
 .mud-toggle-group .mud-toggle-item.mud-toggle-item-selected {
   background-color: var(--mud-palette-primary);
   color: var(--mud-palette-primary-text);
-  border-radius: var(--ja-shape-full);
+  /* Not the 999px full shape: animating from that down to a small corner shows nothing until the value passes the half height, which reads as a delay when deselecting. */
+  border-radius: var(--ja-shape-cap);
 }
 
 /* MudBlazor renders an unselected segment as an outlined button, whose own :active rule swaps the container to primary-hover, so the tonal fill vanished exactly while a finger was on it. */
@@ -288,13 +349,13 @@ textarea,
 }
 
 .mud-button-group-root > .mud-button-root:first-child {
-  border-top-left-radius: var(--ja-shape-full);
-  border-bottom-left-radius: var(--ja-shape-full);
+  border-top-left-radius: var(--ja-shape-cap);
+  border-bottom-left-radius: var(--ja-shape-cap);
 }
 
 .mud-button-group-root > .mud-button-root:last-child {
-  border-top-right-radius: var(--ja-shape-full);
-  border-bottom-right-radius: var(--ja-shape-full);
+  border-top-right-radius: var(--ja-shape-cap);
+  border-bottom-right-radius: var(--ja-shape-cap);
 }
 
 .mud-button-filled.mud-button-filled-primary {
@@ -466,16 +527,41 @@ label.mud-switch.mud-disabled .mud-switch-span {
 .mud-dialog-container {
   height: var(--visible-height, 100%);
   transition: height 250ms cubic-bezier(0.2, 0, 0, 1);
+  /* The scrim covers the system bars, but the dialog itself stays clear of them. Once the keyboard is up it already covers the navigation bar, so that inset is not paid twice. */
+  box-sizing: border-box;
+  padding-top: var(--ja-inset-top);
+  padding-bottom: max(0px, calc(var(--ja-inset-bottom) - var(--keyboard-inset, 0px)));
+  padding-left: var(--ja-inset-left);
+  padding-right: var(--ja-inset-right);
 }
 
 /* Cap dialogs to the shrunken container instead of MudBlazor's viewport-based max-height. */
-.mud-dialog:not(.mud-dialog-fullscreen) {
+.mud-dialog {
   max-height: calc(100% - 32px);
 }
 
 /* Give the document scroll room so content can move up out from under the keyboard. */
 body {
   padding-bottom: var(--keyboard-inset, 0px);
+}
+
+/* The 3-button navigation bar is transparent, so fade the page out behind it to keep the buttons readable over scrolling content. */
+/* The gesture bar's inset is under 30px and it needs no backdrop, so the clamp collapses the fade to nothing there. */
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(0px, calc((var(--ja-inset-bottom) - 30px) * 100), calc(var(--ja-inset-bottom) * 1.5));
+  background: linear-gradient(to bottom, transparent, var(--mud-palette-background) 60%);
+  pointer-events: none;
+  z-index: var(--mud-zindex-appbar);
+}
+
+/* Snackbars float above the navigation bar instead of under it. */
+.mud-snackbar-location-bottom-center {
+  bottom: calc(16px + var(--ja-inset-bottom));
 }
 
 /* M3 dialogs sit on surfaceContainerHigh with the 24px container inset, at elevation Level3 rather than MudBlazor's M2 elevation 24. */
@@ -525,6 +611,16 @@ body {
   justify-content: flex-end;
 }
 
+/* M3 outlined text fields use the extra-small corner, not the medium one the rest of the theme defaults to. */
+.mud-input.mud-input-outlined .mud-input-outlined-border {
+  border-radius: var(--ja-shape-xs);
+  border-color: var(--mud-palette-lines-inputs);
+}
+
+.dose-details {
+  overflow-wrap: anywhere;
+}
+
 /* M3 filled cards: tonal, flat (depth comes from tone, not shadow). */
 .mud-card {
   padding: 12px !important;
@@ -568,24 +664,86 @@ body {
   border-radius: var(--ja-shape-xs);
 }
 
+/* A minimum rather than a fixed size, so the circle grows with the face when the system font is larger instead of the face spilling out of it. */
 .emoji-button {
-  padding: 0;
+  padding: 2px;
   min-width: 48px;
-  height: 48px;
+  min-height: 48px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background-color: var(--mud-palette-gray-lighter);
 }
 
-.emoji-popover-content {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--ja-shape-lg);
-  box-shadow: var(--mud-elevation-8);
+.emoji-button-selected {
+  background-color: var(--mud-palette-secondary-lighten);
 }
 
-/* M3 list section headers are title-small on onSurfaceVariant. The link variants inherit onSurface, so they need naming here too. */
+/* M3 modal bottom sheet: full width on the bottom edge, extra-large top corners, a drag handle, and padding that clears the navigation bar it sits over. */
+.mud-dialog-container:has(> .bottom-sheet) {
+  padding: 0 var(--ja-inset-right) 0 var(--ja-inset-left);
+  align-items: flex-end;
+}
+
+.mud-dialog.bottom-sheet {
+  width: 100% !important;
+  max-width: 640px;
+  margin: 0;
+  padding: 0 16px calc(8px + var(--ja-inset-bottom)) !important;
+  gap: 0 !important;
+  border-radius: var(--ja-shape-xl) var(--ja-shape-xl) 0 0;
+  animation: bottom-sheet-rise var(--ja-motion-effects);
+  transition: transform var(--ja-motion-effects);
+  touch-action: none;
+}
+
+@keyframes bottom-sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.mood-sheet-handle {
+  width: 32px;
+  height: 4px;
+  margin: 12px auto;
+  border-radius: 2px;
+  background-color: var(--mud-palette-text-secondary);
+  opacity: 0.4;
+}
+
+.mood-sheet-title {
+  padding: 4px 8px 12px;
+  color: var(--mud-palette-text-primary);
+}
+
+/* Seven faces fit one row at the default font size, down to a 360dp wide phone. With a larger system font the faces grow and the row wraps rather than overlapping. */
+.mood-sheet-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  row-gap: 4px;
+}
+
+.mood-sheet-options .emoji-button {
+  flex: 0 0 auto;
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  background-color: transparent;
+}
+
+.mood-sheet-options .emoji-button.emoji-button-selected {
+  background-color: var(--mud-palette-secondary-lighten);
+}
+
+.mood-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/* M3 list section headers are title-small on onSurfaceVariant, whether they are plain labels or links into the page that manages the group. */
 .list-group-title,
-.list-group-title.mud-link,
 a.list-group-title {
   font-size: var(--mud-typography-subtitle2-size);
   font-family: var(--mud-typography-subtitle2-family);
@@ -594,10 +752,14 @@ a.list-group-title {
   letter-spacing: var(--mud-typography-subtitle2-letterspacing);
   text-transform: var(--mud-typography-subtitle2-text-transform);
   margin-bottom: 8px;
+  /* Group labels line up with the text inside the rows below them rather than with the edge of the cards. */
+  padding-inline-start: 8px;
   display: flex;
   align-items: center;
+  gap: 2px;
   width: fit-content;
   color: var(--mud-palette-text-secondary);
+  text-decoration: none;
 }
 
 /* M3E grouped list, like Pixel Settings: the card becomes an invisible wrapper, every row is its own tonal container, and the first and last rows carry the large group radius. */
@@ -663,15 +825,134 @@ a.list-group-title {
   border-bottom-color: var(--mud-palette-primary);
 }
 
+/* The same grouped list everywhere outside the timeline: Settings, Elements, Worksheets and the Safety Plan all build on these two classes instead of restating them. */
+.ja-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ja-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  background-color: var(--mud-palette-surface);
+  border: none;
+  border-radius: var(--ja-shape-sm);
+  padding: 14px 16px;
+  color: var(--mud-palette-text-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.ja-row:first-child {
+  border-top-left-radius: var(--ja-shape-lg-increased);
+  border-top-right-radius: var(--ja-shape-lg-increased);
+}
+
+.ja-row:last-child {
+  border-bottom-left-radius: var(--ja-shape-lg-increased);
+  border-bottom-right-radius: var(--ja-shape-lg-increased);
+}
+
+/* A row that holds controls rather than a headline stacks them under its title. */
+.ja-row.ja-row-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.ja-row-action {
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+}
+
+/* M3 press feedback is a state layer over the resting fill. */
+.ja-row-action:active {
+  background-image: linear-gradient(rgba(var(--mud-palette-text-primary-rgb), 0.10), rgba(var(--mud-palette-text-primary-rgb), 0.10));
+}
+
+.ja-row-action:focus-visible {
+  outline: 2px solid var(--mud-palette-primary);
+  outline-offset: -2px;
+}
+
+/* Leading and trailing icons are supporting, so they read on onSurfaceVariant like the toolbar's trailing icons. */
+.ja-row-icon,
+.ja-row-trailing {
+  flex: none;
+  color: var(--mud-palette-text-secondary);
+}
+
+.ja-row-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* M3 list item headline is title-medium on onSurface, with body-medium supporting text on onSurfaceVariant. */
+.ja-row-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.15px;
+}
+
+.ja-row-subtitle {
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: 0.25px;
+  color: var(--mud-palette-text-secondary);
+}
+
+/* An empty or loading page says so in the middle of the screen instead of leaving a blank body or a stray line of text. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20vh;
+  color: var(--mud-palette-text-secondary);
+  text-align: center;
+}
+
+.empty-state .mud-icon-root {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+}
+
+.empty-state .mud-typography-body2 {
+  max-width: 32ch;
+}
+
+/* The crash banner is the one surface Blazor draws itself, so it takes the error container pair instead of a stock orange bar. */
 #blazor-error-ui {
-  background: darkorange;
+  background: var(--mud-palette-error-lighten, #FFDAD6);
+  color: var(--mud-palette-error-darken, #410002);
   bottom: 0;
   display: none;
   left: 0;
-  padding: 1.25rem;
+  padding: 16px 16px calc(16px + var(--ja-inset-bottom));
   position: fixed;
   width: 100%;
   z-index: 1000;
+}
+
+#blazor-error-ui a {
+  color: inherit;
+  font-weight: 500;
+  margin-inline-start: 12px;
 }
 
 .status-bar-safe-area {
@@ -713,6 +994,10 @@ a.list-group-title {
 
   .calendar-day-cell:active {
     transform: none;
+  }
+
+  .mud-dialog.bottom-sheet {
+    animation: none !important;
   }
 }
 

@@ -1,8 +1,8 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @inject ILogger<TrendsSwitcher> logger
 
 <div class="switcher">
-    <MudIconButton Icon="@Icons.Material.Rounded.ArrowBackIos" aria-label="Previous month" OnClick="GoPrevious" />
+    <MudIconButton Icon="@Icons.Material.Rounded.ChevronLeft" aria-label="Previous month" OnClick="GoPrevious" />
 
     <div class="switcher-header">
         <MudButton OnClick="() => SelectedMonth = MonthAfterCurrent">
@@ -10,14 +10,14 @@
         </MudButton>
     </div>
 
-    <MudIconButton Icon="@Icons.Material.Rounded.ArrowForwardIos" aria-label="Next month" OnClick="GoNext" Disabled="@(NextSelectedMonth > MonthAfterCurrent)" />
+    <MudIconButton Icon="@Icons.Material.Rounded.ChevronRight" aria-label="Next month" OnClick="GoNext" Disabled="@(NextSelectedMonth > MonthAfterCurrent)" />
 </div>
 
 @code {
     DateOnly _selectedMonth;
     IReadOnlyList<DateOnly> _selectedDates;
 
-    string HeaderText => SelectedMonth == MonthAfterCurrent ? "Last Month" : SelectedMonth.ToString("MMM yyyy");
+    string HeaderText => SelectedMonth == MonthAfterCurrent ? "Last month" : SelectedMonth.ToString("MMM yyyy");
 
     DateOnly CurrentMonth => new DateOnly(DateTime.Now.Year, DateTime.Now.Month, 1);
     DateOnly MonthAfterCurrent => CurrentMonth.AddMonths(1);
@@ -85,7 +85,7 @@
 
         if (OpenToDate >= CurrentMonth)
         {
-            logger.LogDebug($"Started at most recent month so switching to Last Month");
+            logger.LogDebug($"Started at most recent month so switching to last month");
             SelectedMonth = MonthAfterCurrent;
         }
         else

@@ -1,0 +1,68 @@
+@namespace JournalApp
+@inject KeyEventService KeyEventService
+
+@* An M3 modal bottom sheet: the choices come up from the bottom edge where a thumb already is, and the page stays visible behind the scrim. *@
+<MudDialog Class="bottom-sheet mood-sheet" DefaultFocus="DefaultFocus.None" OnBackdropClick="Cancel">
+    <DialogContent>
+        <div class="mood-sheet-handle" aria-hidden="true"></div>
+
+        <MudText Class="mood-sheet-title" Typo="Typo.subtitle1">@Title</MudText>
+
+        <div class="mood-sheet-options" role="group" aria-label="@Title">
+            @* The first mood is the placeholder for a day with nothing picked, so it is offered as Clear below instead of as a face. *@
+            @foreach (var mood in DataPoint.Moods.Skip(1))
+            {
+                <EmojiButton OnClick="@(() => Select(mood))"
+                             Selected="@(mood == SelectedMood)"
+                             AriaLabel="@($"Select {mood} mood")">
+                    @mood
+                </EmojiButton>
+            }
+        </div>
+
+        <div class="mood-sheet-actions">
+            <MudButton Class="mood-sheet-clear" Variant="Variant.Text" Color="Color.Primary" Disabled="@(!HasMood)" OnClick="@(() => Select(DataPoint.Moods[0]))">Clear</MudButton>
+        </div>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public string Title { get; set; }
+
+    [Parameter]
+    public string SelectedMood { get; set; }
+
+    bool HasMood => !string.IsNullOrEmpty(SelectedMood) && SelectedMood != DataPoint.Moods[0];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        KeyEventService.Entered(Cancel);
+    }
+
+    void Cancel() => KeyEventService.CancelDialog(MudDialog);
+
+    void Select(string mood) => KeyEventService.CloseDialog(MudDialog, mood);
+
+    /// <summary>
+    /// Shows the sheet and returns the mood that was picked, or null if it was dismissed.
+    /// </summary>
+    public static async Task<string> ShowDialog(IDialogService dialogService, string title, string selectedMood)
+    {
+        var parameters = new DialogParameters<MoodSheet>
+        {
+            { x => x.Title, title },
+            { x => x.SelectedMood, selectedMood },
+        };
+
+        var options = new DialogOptions { Position = DialogPosition.BottomCenter, FullWidth = true, NoHeader = true };
+        var dialog = await dialogService.ShowAsync<MoodSheet>(null, parameters, options);
+        var result = await dialog.Result;
+
+        return result.Canceled ? null : result.Data as string;
+    }
+}

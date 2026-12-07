@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @using System.Text
 @inject ILogger<DataPointView> logger
 @inject IDialogService DialogService
@@ -8,7 +8,7 @@
 
 @if (Point.Type == PointType.Mood)
 {
-    <EmojiPicker SelectedMood="@Point.Mood" OnMoodSelected="OnMoodSelected" />
+    <EmojiPicker SelectedMood="@Point.Mood" Title="@Point.Category?.Name" OnMoodSelected="OnMoodSelected" />
 }
 else if (Point.Type == PointType.Sleep)
 {

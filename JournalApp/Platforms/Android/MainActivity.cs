@@ -24,6 +24,10 @@ public class MainActivity : MauiAppCompatActivity
         else
             Window.SetSoftInputMode(global::Android.Views.SoftInput.AdjustResize);
 
+        // Without this the 3-button bar gets a system scrim whose tone is fixed when the window is created, so it goes stale when the theme changes while the app is open.
+        if (OperatingSystem.IsAndroidVersionAtLeast(29))
+            Window.NavigationBarContrastEnforced = false;
+
         var backCallback = new OnBackPressedCallbackProxy(() =>
         {
             var service = IPlatformApplication.Current.Services.GetService<KeyEventService>();

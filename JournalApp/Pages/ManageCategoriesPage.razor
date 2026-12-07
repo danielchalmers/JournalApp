@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @page "/manage/{Group?}"
 @inherits JaPage
 @implements IDisposable
@@ -21,14 +21,20 @@
 <main class="page-body">
     @if (!Categories.Any())
     {
-        <MudText Align="Align.Center">Click '+' to add a new one.</MudText>
+        <div class="empty-state">
+            <MudIcon Icon="@(Group == "Medications" ? Icons.Material.Rounded.Medication : Icons.Material.Rounded.DashboardCustomize)" />
+
+            <MudText Typo="Typo.h6">Nothing here yet</MudText>
+
+            <MudText Typo="Typo.body2">Tap + to add @(Group == "Medications" ? "a medication" : "an element") to track each day.</MudText>
+        </div>
     }
     else
     {
-        <div class="manage-list">
+        <div class="manage-list ja-group">
             @foreach (var c in Categories.OrderBy(c => c.Index))
             {
-                <div id="@($"manage-category-{c.Guid}")" class="manage-category">
+                <div id="@($"manage-category-{c.Guid}")" class="manage-category ja-row">
                     <MudIconButton Class="manage-category-up-button" Icon="@Icons.Material.Rounded.ArrowUpward" aria-label="Move up"
                                    OnClick="async () => await MoveUp(c)" Edge="Edge.Start" Disabled="c.Index <= 1" />
 
@@ -67,7 +73,7 @@
 
         if (firstRender)
         {
-            ShowTeachingTip("add_new_category", "Click '+' to add a new one");
+            ShowTeachingTip("add_new_category", "Tap + to add a new one");
         }
     }
 

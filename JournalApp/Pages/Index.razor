@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @page "/{OpenToDateString?}"
 @using CommunityToolkit.Maui.Storage;
 @inherits JaPage
@@ -11,11 +11,16 @@
 
 <header class="page-header">
     <div class="page-toolbar">
-        <MudIconButton Icon="@Icons.Material.Rounded.Home" OnClick="GoHome" aria-label="Go to today" />
-
+        @* A top-level screen has no navigation icon, so the title leads. *@
         <MudText Typo="Typo.h6">Journal App</MudText>
 
         <MudSpacer />
+
+        @* Only offered away from today, and as a word, because a calendar icon here reads as a way into the calendar page. *@
+        @if (_day != null && _day.Date != DateOnly.FromDateTime(DateTime.Now))
+        {
+            <MudButton Class="today-button" Variant="Variant.Text" Color="Color.Primary" OnClick="GoHome">Today</MudButton>
+        }
 
         <MudMenu Icon="@Icons.Material.Rounded.MoreVert" aria-label="More options" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
             <MudMenuItem Icon="@Icons.Material.Rounded.DashboardCustomize" OnClick="ManageCategories" AutoClose="false">Elements</MudMenuItem>
@@ -37,7 +42,7 @@
     </div>
 
     <div class="switcher" data-current-day="@_day.Date.DayNumber">
-        <MudIconButton Class="day-switcher-back" Icon="@Icons.Material.Rounded.ArrowBackIos" aria-label="Previous day" OnClick="PreviousDay" Disabled="@(_day.Date.DayNumber <= 1)" />
+        <MudIconButton Class="day-switcher-back" Icon="@Icons.Material.Rounded.ChevronLeft" aria-label="Previous day" OnClick="PreviousDay" Disabled="@(_day.Date.DayNumber <= 1)" />
 
         <div class="switcher-header">
             <MudButton OnClick="OpenCalendar">
@@ -45,7 +50,7 @@
             </MudButton>
         </div>
 
-        <MudIconButton Class="day-switcher-forward" Icon="@Icons.Material.Rounded.ArrowForwardIos" aria-label="Next day" OnClick="NextDay" Disabled="@(_day.Date > DateOnly.FromDateTime(DateTime.Now))" />
+        <MudIconButton Class="day-switcher-forward" Icon="@Icons.Material.Rounded.ChevronRight" aria-label="Next day" OnClick="NextDay" Disabled="@(_day.Date > DateOnly.FromDateTime(DateTime.Now))" />
     </div>
 </header>
 
@@ -61,31 +66,21 @@
             <div>
                 @if (string.IsNullOrEmpty(group.Key))
                 {
-                    <MudLink Class="list-group-title"
-                                Href="/manage"
-                                Underline="Underline.None"
-                                Color="Color.Inherit"
-                                EndIcon="@Icons.Material.Rounded.ChevronRight"
-                                aria-label="Manage elements">
+                    <a class="list-group-title" href="/manage" aria-label="Manage elements">
                         My elements
-                    </MudLink>
+                        <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Size="Size.Small" />
+                    </a>
                 }
                 else if (group.Key == "Medications")
                 {
-                    <MudLink Class="list-group-title"
-                                Href="/manage/Medications"
-                                Underline="Underline.None"
-                                Color="Color.Inherit"
-                                EndIcon="@Icons.Material.Rounded.ChevronRight"
-                                aria-label="Manage medications">
+                    <a class="list-group-title" href="/manage/Medications" aria-label="Manage medications">
                         Medications taken
-                    </MudLink>
+                        <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Size="Size.Small" />
+                    </a>
                 }
                 else if (group.Key == "Notes")
                 {
-                    <MudText Class="list-group-title">
-                        @("Today's notes")
-                    </MudText>
+                    <MudText Class="list-group-title">Today's notes</MudText>
                 }
 
                 <MudCard Class="data-point-group">
@@ -122,7 +117,7 @@
                     <MudCardActions>
                         @if (group.Key == "Notes")
                         {
-                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Chat" OnClick="NewNote">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Add" OnClick="NewNote">
                                 New note
                             </MudButton>
                         }
