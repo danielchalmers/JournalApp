@@ -249,8 +249,20 @@ textarea,
 }
 
 /* MudBlazor pulls each segment 1px left to collapse outlined borders, which eats half of the 2dp M3E gap. */
+/* Segments share the row equally while their labels fit. With a larger system font a long label like Moderate takes the width it needs and the others split the rest, and when even that does not fit the group wraps onto a second row instead of crushing the text. */
+/* MudBlazor lays the group out as a grid of equal columns and clips it to the group's own corners, which is what squeezed the longest label and would cut off a wrapped row. */
+.mud-toggle-group {
+  display: flex !important;
+  flex-wrap: wrap;
+  overflow: visible !important;
+}
+
 .mud-toggle-group .mud-toggle-item {
+  flex: 1 1 0;
+  min-width: min-content;
   margin-left: 0 !important;
+  padding-inline: 10px !important;
+  white-space: nowrap;
 }
 
 /* Tone alone cannot separate a control from its card in light mode, where neighbouring neutral surfaces are only 1.05:1 apart. */
@@ -650,10 +662,12 @@ body::after {
   border-radius: var(--ja-shape-xs);
 }
 
+/* A minimum rather than a fixed size, so the circle grows with the face when the system font is larger instead of the face spilling out of it. */
 .emoji-button {
-  padding: 0;
+  padding: 2px;
   min-width: 48px;
-  height: 48px;
+  min-height: 48px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background-color: var(--mud-palette-gray-lighter);
 }
@@ -700,18 +714,19 @@ body::after {
   color: var(--mud-palette-text-primary);
 }
 
-/* Seven faces share the row evenly, so they stay as large as the screen allows without wrapping on a narrow phone. */
+/* Seven faces fit one row at the default font size, down to a 360dp wide phone. With a larger system font the faces grow and the row wraps rather than overlapping. */
 .mood-sheet-options {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  row-gap: 4px;
 }
 
 .mood-sheet-options .emoji-button {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 56px;
-  height: auto;
-  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
   background-color: transparent;
 }
 
