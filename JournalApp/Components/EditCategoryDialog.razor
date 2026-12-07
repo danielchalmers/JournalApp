@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @inject ILogger<EditCategoryDialog> logger
 @inject IDialogService DialogService
 @inject KeyEventService KeyEventService
@@ -11,11 +11,11 @@
 
     <DialogContent>
         <MudForm @ref="_form" ValidationDelay="0">
-            <MudTextField Label="Name" @bind-Value="Name" Immediate Required MaxLength="200" />
+            <MudTextField Label="Name" @bind-Value="Name" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate Required MaxLength="200" />
 
             @if (Group == null)
             {
-                <MudSelect Label="Type" @bind-Value="Type" Disabled="@(Category != null)" Immediate>
+                <MudSelect Label="Type" @bind-Value="Type" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="@(Category != null)" Immediate>
                     <MudSelectItem Value="PointType.Bool">Yes or no</MudSelectItem>
                     <MudSelectItem Value="PointType.LowToHigh">Low to high</MudSelectItem>
                     <MudSelectItem Value="PointType.MildToSevere">Mild to severe</MudSelectItem>
@@ -27,9 +27,9 @@
             else if (Group == "Medications")
             {
                 <div class="medication-fields">
-                    <MudNumericField @bind-Value="MedicationDose" HideSpinButtons Label="Dose" MaxLength="6" Immediate />
+                    <MudNumericField @bind-Value="MedicationDose" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons Label="Dose" MaxLength="6" Immediate />
 
-                    <MudTextField @bind-Value="MedicationUnit" Label="Unit" MaxLength="8" Immediate />
+                    <MudTextField @bind-Value="MedicationUnit" Variant="Variant.Outlined" Margin="Margin.Dense" Label="Unit" MaxLength="8" Immediate />
                 </div>
             }
 
@@ -41,7 +41,7 @@
                             <MudSwitch @bind-Value="MedicationEveryDay" Label="Mark as taken every day" Color="Color.Primary" />
                         }
 
-                        <MudTextField @bind-Value="Details" Immediate Sizing="InputSizing.Auto" MaxLines="10"
+                        <MudTextField @bind-Value="Details" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate Sizing="InputSizing.Auto" MaxLines="10"
                                       Label="Details"
                                       Placeholder="@(Group == "Medications" ? "Start date, side effects, etc" : "Explanation, scoring criteria, etc")" />
                     </div>
@@ -60,7 +60,7 @@
 
         <MudButton Class="cancel-button" OnClick="Cancel" Color="Color.Primary">Cancel</MudButton>
 
-        <MudButton Class="submit-button" OnClick="Submit" Color="Color.Primary">Submit</MudButton>
+        <MudButton Class="submit-button" OnClick="Submit" Color="Color.Primary">Save</MudButton>
     </DialogActions>
 </MudDialog>
 

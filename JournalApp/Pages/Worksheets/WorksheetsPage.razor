@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @page "/worksheets"
 @inherits JaPage
 @implements IDisposable
@@ -9,28 +9,24 @@
         <MudIconButton Icon="@Icons.Material.Rounded.ArrowBack" aria-label="Go home" OnClick="Close" />
         <MudText Typo="Typo.h6">Worksheets</MudText>
     </div>
+
+    @* The topics ride in the header as one scrolling row of chips, so jumping between them is always a tap away instead of a block at the top of the page. *@
+    <nav class="worksheet-group-toc" aria-label="Topics">
+        @foreach (var group in WorksheetGroups)
+        {
+            @if (!string.IsNullOrEmpty(group.Key))
+            {
+                <button type="button" class="worksheet-group-toc-item mud-ripple"
+                        @onclick="async () => await ScrollToGroup(MarkupUtil.ToClassName(group.Key))">
+                    @group.Key
+                </button>
+            }
+        }
+    </nav>
 </header>
 
 <main class="page-body">
     <div class="worksheet-group-list">
-        <nav class="worksheet-group">
-            <MudText Class="list-group-title">Table of Contents</MudText>
-            <ul class="worksheet-group-toc">
-                @foreach (var group in WorksheetGroups)
-                {
-                    @if (!string.IsNullOrEmpty(group.Key))
-                    {
-                        <li class="worksheet-group-toc-item">
-                            <MudLink OnClick="async () => await ScrollToGroup(MarkupUtil.ToClassName(group.Key))"
-                                     aria-label="Scroll to group">
-                                @group.Key
-                            </MudLink>
-                        </li>
-                    }
-                }
-            </ul>
-        </nav>
-
         @foreach (var group in WorksheetGroups)
         {
             <div class="worksheet-group" id="@($"worksheet-group-key-{MarkupUtil.ToClassName(group.Key)}")">
@@ -39,7 +35,7 @@
                     <MudText Class="list-group-title">@group.Key</MudText>
                 }
 
-                <ul class="worksheet-group-items">
+                <ul class="worksheet-group-items ja-group">
                     @foreach (var ws in group)
                     {
                         <WorksheetView Worksheet="ws" />

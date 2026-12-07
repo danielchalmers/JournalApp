@@ -1,8 +1,9 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject KeyEventService KeyEventService
 @inject PreferenceService PreferenceService
+@inject NavigationManager NavigationManager
 @inject ILogger<MainLayout> logger
 
 <MudThemeProvider Theme="PreferenceService.GetTheme()" IsDarkMode="PreferenceService.IsDarkMode" DefaultScrollbar />
@@ -18,12 +19,28 @@
 
 <MudSnackbarProvider />
 
-<div class="page">
+<div class="page @_pageMotionClass">
     @Body
 </div>
 
 @code {
     bool _hasInitiallyRendered;
+    string _lastPath;
+    string _pageMotionClass;
+
+    // The layout is handed a new body on every navigation, which is the moment to decide which way the incoming page should move.
+    protected override void OnParametersSet()
+    {
+        var path = new Uri(NavigationManager.Uri).AbsolutePath;
+
+        if (_lastPath != null && path != _lastPath)
+            _pageMotionClass = IsHome(path) ? "page-back" : "page-forward";
+
+        _lastPath = path;
+    }
+
+    // Home is the root or a bare date; every other page sits one level above it.
+    static bool IsHome(string path) => path.Trim('/') is var p && (p.Length == 0 || p.All(char.IsDigit));
 
     protected override void OnInitialized()
     {

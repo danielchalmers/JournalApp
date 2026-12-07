@@ -9,73 +9,51 @@
   flex-direction: column;
 }
 
-/* M3E grouped list, like Settings: every worksheet is its own tonal row, and the first and last rows carry the large group radius. */
-.worksheet-group-items {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  list-style-type: none;
-  padding: 0;
-  margin: 0;
-}
-
-/* The title is a MudLink whose inline box hugs its text, so a wrapped title used to sit lower in its card than a single-line one. */
-/* Blocking it out gives every card the same 14px above the first line of the title. */
+/* Each worksheet is a list item wrapping its row, so the group radius has to come from the item's position rather than the row's. */
 ::deep .worksheet-view {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  background-color: var(--mud-palette-surface);
+}
+
+::deep .worksheet-view .ja-row {
   border-radius: var(--ja-shape-sm);
-  padding: 14px 16px;
 }
 
-::deep .worksheet-view-title {
-  display: block;
-  line-height: 1.4;
-}
-
-::deep .worksheet-view:first-child {
+::deep .worksheet-view:first-child .ja-row {
   border-top-left-radius: var(--ja-shape-lg-increased);
   border-top-right-radius: var(--ja-shape-lg-increased);
 }
 
-::deep .worksheet-view:last-child {
+::deep .worksheet-view:last-child .ja-row {
   border-bottom-left-radius: var(--ja-shape-lg-increased);
   border-bottom-right-radius: var(--ja-shape-lg-increased);
 }
 
-::deep .worksheet-view-title {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-::deep .worksheet-view-description {
-  color: var(--mud-palette-text-secondary);
-}
-
-/* The table of contents reads as a wrapped row of M3 suggestion chips. */
+/* One row of M3 assist chips that scrolls sideways and bleeds off both screen edges. */
 .worksheet-group-toc {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
   gap: 8px;
-  list-style-type: none;
-  padding: 0;
-  margin: 0;
+  padding: 4px 16px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-/* M3 assist chips: a medium-radius container with the outline role, the only neutral boundary that clears 3:1 on a light surface. */
+.worksheet-group-toc::-webkit-scrollbar {
+  display: none;
+}
+
+/* The outline role is the only neutral boundary that clears 3:1 on a light surface. */
 .worksheet-group-toc-item {
+  flex: none;
   white-space: nowrap;
+  background: none;
   border: 1px solid var(--mud-palette-lines-inputs);
-  border-radius: var(--ja-shape-md);
+  border-radius: var(--ja-shape-sm);
   padding: 6px 12px;
-}
-
-.worksheet-group-toc-item ::deep .mud-link {
   color: var(--mud-palette-text-primary);
+  font: inherit;
   font-size: 14px;
   font-weight: 500;
+  position: relative;
+  overflow: hidden;
 }

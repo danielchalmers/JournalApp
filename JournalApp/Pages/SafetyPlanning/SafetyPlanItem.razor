@@ -1,10 +1,10 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 
-<section class="@($"safety-plan-item safety-plan-item-{MarkupUtil.ToClassName(Title)}")">
-    <div class="safety-plan-item-header">
-        <MudText Class="safety-plan-item-title">@Title</MudText>
+<section class="@($"safety-plan-item ja-row ja-row-stacked safety-plan-item-{MarkupUtil.ToClassName(Title)}")">
+    <div class="ja-row-text">
+        <MudText Class="ja-row-title">@Title</MudText>
 
-        <MudText Class="safety-plan-item-subtitle" Typo="Typo.body2">@Subtitle</MudText>
+        <MudText Class="ja-row-subtitle">@Subtitle</MudText>
     </div>
 
     <MudTextField T="string" @bind-Text="Text" Placeholder="@Placeholder"

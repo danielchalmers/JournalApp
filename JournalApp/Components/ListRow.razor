@@ -1,0 +1,86 @@
+@namespace JournalApp
+
+@* One M3 list item: leading icon, headline, supporting text, trailing content. The whole row is the touch target when it has an action. *@
+@if (Href != null)
+{
+    <a class="@Classname" href="@Href" aria-label="@AriaLabel">
+        @Content
+    </a>
+}
+else if (OnClick.HasDelegate)
+{
+    <button type="button" class="@Classname" @onclick="OnClick" aria-label="@AriaLabel">
+        @Content
+    </button>
+}
+else
+{
+    <div class="@Classname">
+        @Content
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string Icon { get; set; }
+
+    [Parameter]
+    public string Title { get; set; }
+
+    [Parameter]
+    public string Subtitle { get; set; }
+
+    /// <summary>
+    /// A small icon on the trailing edge that says what tapping does, like opening a browser or copying.
+    /// </summary>
+    [Parameter]
+    public string TrailingIcon { get; set; }
+
+    [Parameter]
+    public string Href { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter]
+    public string Class { get; set; }
+
+    [Parameter]
+    public string AriaLabel { get; set; }
+
+    /// <summary>
+    /// Extra content below the text, such as a control that belongs to the row.
+    /// </summary>
+    [Parameter]
+    public RenderFragment ChildContent { get; set; }
+
+    bool IsAction => Href != null || OnClick.HasDelegate;
+
+    string Classname => $"ja-row{(IsAction ? " ja-row-action mud-ripple" : null)} {Class}".TrimEnd();
+
+    RenderFragment Content => @<text>
+        @if (Icon != null)
+        {
+            <MudIcon Class="ja-row-icon" Icon="@Icon" />
+        }
+
+        <span class="ja-row-text">
+            @if (Title != null)
+            {
+                <span class="ja-row-title">@Title</span>
+            }
+
+            @if (Subtitle != null)
+            {
+                <span class="ja-row-subtitle">@Subtitle</span>
+            }
+
+            @ChildContent
+        </span>
+
+        @if (TrailingIcon != null)
+        {
+            <MudIcon Class="ja-row-trailing" Icon="@TrailingIcon" Size="Size.Small" />
+        }
+    </text>;
+}

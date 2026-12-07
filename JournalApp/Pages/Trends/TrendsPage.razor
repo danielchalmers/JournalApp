@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @page "/trends/{OpenToDateString}"
 @using CommunityToolkit.Maui.Storage;
 @inherits JaPage
@@ -19,13 +19,13 @@
 <main class="page-body">
     @if (!_loaded)
     {
-        <div class="trends-status">
+        <div class="trends-status empty-state">
             <MudProgressCircular Color="Color.Primary" Indeterminate />
         </div>
     }
     else if (AllPoints.Count == 0)
     {
-        <div class="trends-status">
+        <div class="trends-status empty-state">
             <MudIcon Class="trends-status-icon" Icon="@Icons.Material.Rounded.ShowChart" />
 
             <MudText Typo="Typo.h6">Nothing to chart yet</MudText>
@@ -53,7 +53,7 @@
                     </ChildContent>
 
                     <ErrorContent>
-                        <MudText Color="Color.Error">💥 Failed to load.</MudText>
+                        <MudText Class="trend-view" Typo="Typo.body2" Color="Color.Error">This chart couldn't be loaded.</MudText>
                     </ErrorContent>
                 </ErrorBoundary>
             </section>

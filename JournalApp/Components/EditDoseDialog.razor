@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @inject ILogger<EditDoseDialog> logger
 @inject IDialogService DialogService
 @inject KeyEventService KeyEventService
@@ -14,12 +14,11 @@
             <MudNumericField @bind-Value="Dose"
                              Label="@($"Dose ({Point.Day.Date:ddd, MMM d})")"
                              AdornmentText="@Point.Category.MedicationUnit" Adornment="Adornment.End"
-                             MaxLength="6" HideSpinButtons Immediate />
-
+                             Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="6" HideSpinButtons Immediate />
 
             @if (!string.IsNullOrWhiteSpace(CategoryDetails))
             {
-                <MudTextField Value="CategoryDetails" ReadOnly Sizing="InputSizing.Auto" MaxLines="10" Label="Details" Underline="false" />
+                <MudText Class="dose-details" Typo="Typo.body2">@CategoryDetails</MudText>
             }
         </MudForm>
     </DialogContent>
@@ -27,7 +26,7 @@
     <DialogActions>
         <MudButton Class="cancel-button" OnClick="Cancel" Color="Color.Primary">Cancel</MudButton>
 
-        <MudButton Class="submit-button" OnClick="Submit" Color="Color.Primary">Submit</MudButton>
+        <MudButton Class="submit-button" OnClick="Submit" Color="Color.Primary">Save</MudButton>
     </DialogActions>
 </MudDialog>
 

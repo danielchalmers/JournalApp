@@ -1,4 +1,4 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @page "/{OpenToDateString?}"
 @using CommunityToolkit.Maui.Storage;
 @inherits JaPage
@@ -11,11 +11,12 @@
 
 <header class="page-header">
     <div class="page-toolbar">
-        <MudIconButton Icon="@Icons.Material.Rounded.Home" OnClick="GoHome" aria-label="Go to today" />
-
+        @* A top-level screen has no navigation icon, so the title leads and going back to today is an action beside the menu. *@
         <MudText Typo="Typo.h6">Journal App</MudText>
 
         <MudSpacer />
+
+        <MudIconButton Class="today-button" Icon="@Icons.Material.Rounded.Today" OnClick="GoHome" aria-label="Go to today" />
 
         <MudMenu Icon="@Icons.Material.Rounded.MoreVert" aria-label="More options" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
             <MudMenuItem Icon="@Icons.Material.Rounded.DashboardCustomize" OnClick="ManageCategories" AutoClose="false">Elements</MudMenuItem>
@@ -37,7 +38,7 @@
     </div>
 
     <div class="switcher" data-current-day="@_day.Date.DayNumber">
-        <MudIconButton Class="day-switcher-back" Icon="@Icons.Material.Rounded.ArrowBackIos" aria-label="Previous day" OnClick="PreviousDay" Disabled="@(_day.Date.DayNumber <= 1)" />
+        <MudIconButton Class="day-switcher-back" Icon="@Icons.Material.Rounded.ChevronLeft" aria-label="Previous day" OnClick="PreviousDay" Disabled="@(_day.Date.DayNumber <= 1)" />
 
         <div class="switcher-header">
             <MudButton OnClick="OpenCalendar">
@@ -45,12 +46,12 @@
             </MudButton>
         </div>
 
-        <MudIconButton Class="day-switcher-forward" Icon="@Icons.Material.Rounded.ArrowForwardIos" aria-label="Next day" OnClick="NextDay" Disabled="@(_day.Date > DateOnly.FromDateTime(DateTime.Now))" />
+        <MudIconButton Class="day-switcher-forward" Icon="@Icons.Material.Rounded.ChevronRight" aria-label="Next day" OnClick="NextDay" Disabled="@(_day.Date > DateOnly.FromDateTime(DateTime.Now))" />
     </div>
 </header>
 
 <main class="page-body">
-    <div class="main-timeline">
+    <div class="main-timeline @_dayMotionClass">
         @foreach (var group in db.Categories.Where(x => x.Enabled && !x.Deleted).GroupBy(x => x.Group))
         {
             @if (group.Key == "Notes" && PreferenceService.HideNotes)
@@ -61,31 +62,21 @@
             <div>
                 @if (string.IsNullOrEmpty(group.Key))
                 {
-                    <MudLink Class="list-group-title"
-                                Href="/manage"
-                                Underline="Underline.None"
-                                Color="Color.Inherit"
-                                EndIcon="@Icons.Material.Rounded.ChevronRight"
-                                aria-label="Manage elements">
+                    <a class="list-group-title" href="/manage" aria-label="Manage elements">
                         My elements
-                    </MudLink>
+                        <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Size="Size.Small" />
+                    </a>
                 }
                 else if (group.Key == "Medications")
                 {
-                    <MudLink Class="list-group-title"
-                                Href="/manage/Medications"
-                                Underline="Underline.None"
-                                Color="Color.Inherit"
-                                EndIcon="@Icons.Material.Rounded.ChevronRight"
-                                aria-label="Manage medications">
+                    <a class="list-group-title" href="/manage/Medications" aria-label="Manage medications">
                         Medications taken
-                    </MudLink>
+                        <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Size="Size.Small" />
+                    </a>
                 }
                 else if (group.Key == "Notes")
                 {
-                    <MudText Class="list-group-title">
-                        @("Today's notes")
-                    </MudText>
+                    <MudText Class="list-group-title">Notes</MudText>
                 }
 
                 <MudCard Class="data-point-group">
@@ -122,7 +113,7 @@
                     <MudCardActions>
                         @if (group.Key == "Notes")
                         {
-                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Chat" OnClick="NewNote">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.Add" OnClick="NewNote">
                                 New note
                             </MudButton>
                         }
@@ -137,6 +128,8 @@
     AppDbContext db;
     Day _day;
     DateTimeOffset _stoppedDate;
+    string _dayMotionClass;
+    bool _dayMotionFlip;
 
     [Parameter]
     public string OpenToDateString { get; set; }
@@ -232,6 +225,13 @@
     {
         var sw = Stopwatch.StartNew();
         var pendingChangesBeforeSave = db.ChangeTracker.Entries().Count(e => e.State != EntityState.Unchanged);
+
+        // The new day slides in from the side it lives on. A CSS animation only restarts when its name changes, so two identical pairs alternate rather than recreating the timeline.
+        if (_day != null && date != _day.Date)
+        {
+            _dayMotionFlip = !_dayMotionFlip;
+            _dayMotionClass = $"day-{(date > _day.Date ? "forward" : "back")}-{(_dayMotionFlip ? "a" : "b")}";
+        }
 
         var phaseStopwatch = Stopwatch.StartNew();
         await db.SaveChangesAsync(); // Save any changes that could have been made from the DataPointViews.

@@ -1,28 +1,7 @@
-/* M3E grouped list, like the home timeline: every category is its own tonal row, and the first and last rows carry the large group radius. */
-.manage-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
+/* The row's own controls carry their touch padding, so the row gives up most of its own. */
 .manage-category {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
   gap: 4px;
-  background-color: var(--mud-palette-surface);
-  border-radius: var(--ja-shape-sm);
   padding: 6px 14px 6px 6px;
-}
-
-.manage-category:first-child {
-  border-top-left-radius: var(--ja-shape-lg-increased);
-  border-top-right-radius: var(--ja-shape-lg-increased);
-}
-
-.manage-category:last-child {
-  border-bottom-left-radius: var(--ja-shape-lg-increased);
-  border-bottom-right-radius: var(--ja-shape-lg-increased);
 }
 
 ::deep .manage-category-edit-button {

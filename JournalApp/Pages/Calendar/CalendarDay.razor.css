@@ -16,6 +16,11 @@
   font-weight: bold;
 }
 
+/* M3 disabled content is onSurface at 38%. */
+.calendar-day-future {
+  opacity: 0.38;
+}
+
 .calendar-day-emoji {
   position: absolute;
   bottom: 0;

@@ -1,4 +1,4 @@
-﻿@namespace JournalApp.Tests
+@namespace JournalApp.Tests
 @inherits JaTestContext
 
 @code {
@@ -37,7 +37,7 @@
 
         // Assert.
         Category().Name.Should().Be("Physical activity");
-        editDialog.FindAll(".mud-input-text input")[0].GetAttribute("value").Should().Be("Physical activity");
+        editDialog.FindAll(".mud-input-outlined input")[0].GetAttribute("value").Should().Be("Physical activity");
 
         await layout.Find(".submit-button").ClickAsync();
     }
@@ -104,7 +104,7 @@
         await layout.WaitForAssertionAsync(() => layout.HasComponent<EditCategoryDialog>().Should().BeTrue());
 
         Category().Name.Should().Be("Physical activity");
-        await layout.FindAll(".category-dialog .mud-input-text input")[0].InputAsync("New name");
+        await layout.FindAll(".category-dialog .mud-input-outlined input")[0].InputAsync("New name");
 
         // Submit changes and confirm they have changed on the main list.
         await layout.Find(".category-dialog .submit-button").ClickAsync();
@@ -173,7 +173,7 @@
         await layout.WaitForAssertionAsync(() => layout.Markup.Should().Contain("New element"));
 
         // Set up the new category.
-        await layout.FindAll(".category-dialog .mud-input-text input")[0].InputAsync("New name");
+        await layout.FindAll(".category-dialog .mud-input-outlined input")[0].InputAsync("New name");
 
         // Submit changes and confirm there is a new category in the list.
         await layout.Find(".category-dialog .submit-button").ClickAsync();
@@ -198,7 +198,7 @@
         await layout.WaitForAssertionAsync(() => layout.Markup.Should().Contain("New medication"));
 
         // Set up the new category.
-        await layout.FindAll(".category-dialog .mud-input-text input")[0].InputAsync("New name");
+        await layout.FindAll(".category-dialog .mud-input-outlined input")[0].InputAsync("New name");
 
         // Submit changes and confirm there is a new category in the list.
         await layout.Find(".category-dialog .submit-button").ClickAsync();
