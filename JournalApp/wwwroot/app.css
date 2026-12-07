@@ -1032,7 +1032,7 @@ a.list-group-title {
 }
 
 .mood-effect-sunshine::before {
-  background: radial-gradient(circle at 100% 0%, rgb(255 200 60 / 0.3), transparent 60%);
+  background: radial-gradient(circle at 100% 0%, rgb(255 200 60 / 0.34), rgb(255 200 60 / 0.1) 75%, rgb(255 200 60 / 0.04) 130%);
 }
 
 .mood-effect-sunshine .mood-particle {
@@ -1043,6 +1043,21 @@ a.list-group-title {
   animation-name: mood-sunshine;
   animation-duration: 1.4s;
   animation-delay: 0s;
+}
+
+/* Rays fan out from the sun's centre down across the whole screen. */
+.mood-effect-sunshine .mood-particle:empty {
+  right: 52px;
+  top: calc(var(--ja-inset-top, 0px) + 48px);
+  width: 170vh;
+  height: calc(10px * var(--scale));
+  border-radius: 5px;
+  background: linear-gradient(to left, rgb(255 205 80 / 0.16), transparent 80%);
+  transform-origin: 100% 50%;
+  rotate: calc(var(--n) * -100deg + 5deg);
+  animation-name: mood-ray;
+  animation-delay: calc(var(--delay) * 0.5);
+  animation-duration: 1.2s;
 }
 
 @keyframes mood-sunshine {
@@ -1060,8 +1075,23 @@ a.list-group-title {
   }
 }
 
+@keyframes mood-ray {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  45%, 65% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
 .mood-effect-petals .mood-particle {
-  top: calc(var(--y) * 0.5);
+  top: calc(var(--y) * 0.8 - 4%);
   animation-name: mood-petals;
   animation-duration: 1.1s;
   animation-timing-function: ease-in-out;
@@ -1077,12 +1107,16 @@ a.list-group-title {
   }
   to {
     opacity: 0;
-    transform: translate(var(--drift), 22vh) rotate(160deg);
+    transform: translate(var(--drift), 26vh) rotate(160deg);
   }
 }
 
+.mood-effect-clouds::before {
+  background: rgb(125 130 140 / 0.1);
+}
+
 .mood-effect-clouds .mood-particle {
-  top: calc(var(--y) * 0.45 + 8%);
+  top: calc(var(--y) * 0.82 + 3%);
   font-size: calc(54px * var(--scale));
   /* A white cloud vanishes against a light page, so it is taken down to an overcast grey. */
   filter: brightness(0.82);
@@ -1094,70 +1128,122 @@ a.list-group-title {
 @keyframes mood-clouds {
   from {
     opacity: 0;
-    transform: translateX(-12vw);
+    transform: translateX(-14vw);
   }
   35%, 65% {
     opacity: 0.5;
   }
   to {
     opacity: 0;
-    transform: translateX(12vw);
+    transform: translateX(14vw);
   }
 }
 
-/* The three rainy moods share one drop and differ in how many there are, how fast they fall and how dark the sky gets. */
-.mood-effect-drizzle .mood-particle,
-.mood-effect-rain .mood-particle,
-.mood-effect-downpour .mood-particle {
+/* A gust blows leaves sideways across the screen, with streaks of wind between them. */
+.mood-effect-gust .mood-particle {
+  left: calc(var(--x) + 30%);
+  top: calc(var(--y) * 0.86 + 4%);
+  animation-name: mood-gust;
+  animation-duration: 1.1s;
+  animation-timing-function: ease-in-out;
+}
+
+.mood-effect-gust .mood-particle:empty {
+  width: 22vw;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to left, transparent, rgb(140 150 170 / 0.6), transparent);
+  animation-name: mood-wind;
+  animation-timing-function: ease-out;
+}
+
+@keyframes mood-gust {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  30%, 70% {
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(-32vw, calc(var(--drift) * 0.6)) rotate(-200deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-64vw, calc(var(--drift) * -0.4)) rotate(-420deg);
+  }
+}
+
+@keyframes mood-wind {
+  from {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.4);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-70vw) scaleX(1.4);
+  }
+}
+
+/* A light, unhurried rain. */
+.mood-effect-rain .mood-particle {
   top: -6%;
   width: 2px;
-  height: calc(18px * var(--scale));
+  height: calc(16px * var(--scale));
   border-radius: 1px;
-  background: rgb(110 150 210 / 0.55);
+  background: rgb(110 150 210 / 0.4);
   animation-name: mood-rain;
+  animation-duration: 1.3s;
   animation-timing-function: linear;
-}
-
-.mood-effect-drizzle .mood-particle {
-  animation-duration: 1.1s;
-}
-
-.mood-effect-rain .mood-particle {
-  animation-duration: 0.9s;
-}
-
-.mood-effect-downpour .mood-particle {
-  animation-duration: 0.7s;
-  animation-iteration-count: 2;
-  animation-delay: calc(var(--delay) * 0.25);
 }
 
 @keyframes mood-rain {
   from {
     opacity: 0;
-    transform: translate(0, 0);
+    transform: translateY(0);
   }
   15%, 80% {
     opacity: 1;
   }
   to {
     opacity: 0;
-    transform: translate(-4vw, 112vh);
+    transform: translateY(118vh);
   }
 }
 
-.mood-effect-drizzle::before {
-  background: linear-gradient(rgb(120 130 150 / 0.1), transparent 50%);
-}
-
 .mood-effect-rain::before {
-  background: linear-gradient(rgb(90 105 135 / 0.16), transparent 60%);
+  background: linear-gradient(rgb(90 105 135 / 0.1), rgb(90 105 135 / 0.04));
 }
 
-.mood-effect-downpour::before {
-  background: linear-gradient(rgb(70 85 115 / 0.22), transparent 70%);
+/* The lowest mood gets warmth instead of weather: a soft glow and a few hearts rising slowly. */
+.mood-effect-comfort::before {
+  background: radial-gradient(circle at 50% 100%, rgb(255 160 150 / 0.2), rgb(255 160 150 / 0.06) 80%);
 }
 
+.mood-effect-comfort .mood-particle {
+  top: calc(var(--y) * 0.8 + 14%);
+  font-size: calc(24px * var(--scale));
+  animation-name: mood-comfort;
+  animation-duration: 1.5s;
+  animation-timing-function: ease-out;
+}
+
+@keyframes mood-comfort {
+  from {
+    opacity: 0;
+    transform: translate(0, 10px) scale(0.7);
+  }
+  35%, 60% {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--drift) * 0.4), -14vh) scale(1);
+  }
+}
 /* Android honors Remove animations under accessibility settings, so drop every entrance, transition and transform the app adds. */
 /* The scroll-driven header lift stays: it is tied to scroll position rather than to time, and it is the only cue that content is passing underneath. */
 @media (prefers-reduced-motion: reduce) {

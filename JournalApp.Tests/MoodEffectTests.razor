@@ -7,12 +7,13 @@
     [InlineData("😀", "sunshine")]
     [InlineData("🙂", "petals")]
     [InlineData("😐", "clouds")]
-    [InlineData("😕", "drizzle")]
+    [InlineData("😕", "gust")]
     [InlineData("😢", "rain")]
-    [InlineData("😭", "downpour")]
+    [InlineData("😭", "comfort")]
     public void EveryMood_HasItsOwnEffect(string mood, string style)
     {
-        var cut = Render<MoodEffect>();
+        // Kept on screen for the whole test, so a slow machine can never see it remove itself between the two checks.
+        var cut = Render<MoodEffect>(p => p.Add(x => x.LifetimeMilliseconds, 60_000));
 
         _ = cut.InvokeAsync(() => cut.Instance.Play(mood));
 
@@ -39,7 +40,7 @@
         try
         {
             System.Globalization.CultureInfo.CurrentCulture = new("de-DE");
-            var cut = Render<MoodEffect>();
+            var cut = Render<MoodEffect>(p => p.Add(x => x.LifetimeMilliseconds, 60_000));
 
             _ = cut.InvokeAsync(() => cut.Instance.Play("🤩"));
 

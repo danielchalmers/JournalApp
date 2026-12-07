@@ -1,7 +1,7 @@
 @namespace JournalApp
 @using System.Globalization
 
-@* A brief wash of weather across the screen when a mood is picked. It sits over the page but takes no input, and is gone in a second and a half. *@
+@* A brief wash of weather across the screen when a mood is picked. It sits over the page but takes no input, and is gone in a couple of seconds. *@
 @if (_particles != null)
 {
     <div class="mood-effect mood-effect-@_style" aria-hidden="true" @key="_run">
@@ -13,18 +13,23 @@
 }
 
 @code {
-    // How long the layer stays in the page, which is the longest animation plus the longest stagger.
-    const int LifetimeMilliseconds = 1500;
+    /// <summary>
+    /// How long the layer stays in the page, which is the longest animation plus the longest stagger.
+    /// </summary>
+    [Parameter]
+    public int LifetimeMilliseconds { get; set; } = 1900;
 
     static readonly Dictionary<string, (string Style, string[] Glyphs, int Count)> Effects = new()
     {
-        ["🤩"] = ("sparkle", ["✨", "⭐", "🌟"], 14),
-        ["😀"] = ("sunshine", ["☀️"], 1),
-        ["🙂"] = ("petals", ["🌸", "🌼"], 8),
-        ["😐"] = ("clouds", ["☁️"], 4),
-        ["😕"] = ("drizzle", [""], 10),
-        ["😢"] = ("rain", [""], 22),
-        ["😭"] = ("downpour", [""], 34),
+        ["🤩"] = ("sparkle", ["✨", "⭐", "🌟"], 18),
+        // An empty glyph is a shape drawn in CSS: the sun's rays, the streaks of wind, and raindrops.
+        ["😀"] = ("sunshine", ["☀️", "", "", "", "", ""], 6),
+        ["🙂"] = ("petals", ["🌸", "🌼"], 12),
+        ["😐"] = ("clouds", ["☁️"], 6),
+        // The sad moods get quieter, slower effects that keep the person company rather than dramatise how they feel.
+        ["😕"] = ("gust", ["🍂", "", "🍃"], 9),
+        ["😢"] = ("rain", [""], 14),
+        ["😭"] = ("comfort", ["💗", "🤍", "💜"], 7),
     };
 
     readonly Random _random = new();
@@ -55,7 +60,7 @@
 
             _particles.Add((
                 effect.Glyphs[i % effect.Glyphs.Length],
-                string.Create(CultureInfo.InvariantCulture, $"--x:{x:0.#}%;--y:{y:0.#}%;--delay:{delay}ms;--scale:{scale:0.##};--drift:{drift}vw")));
+                string.Create(CultureInfo.InvariantCulture, $"--x:{x:0.#}%;--y:{y:0.#}%;--n:{(double)i / effect.Count:0.###};--delay:{delay}ms;--scale:{scale:0.##};--drift:{drift}vw")));
         }
 
         StateHasChanged();
