@@ -66,6 +66,7 @@
         {
             _hasInitiallyRendered = true;
             logger.LogInformation("Blazor layout first render completed");
+            App.FirstRender.TrySetResult();
         }
     }
 
