@@ -24,7 +24,7 @@
     [Theory]
     [InlineData(AppActionService.Trends, "trends")]
     [InlineData(AppActionService.Calendar, "calendar")]
-    public void PageShortcut_WhileOpen_NavigatesToToday(string action, string route)
+    public async Task PageShortcut_WhileOpen_NavigatesToToday(string action, string route)
     {
         var actions = Services.GetService<AppActionService>();
         var navigation = Services.GetService<NavigationManager>();
@@ -32,7 +32,10 @@
 
         actions.Request(action);
 
-        layout.WaitForAssertion(() => navigation.Uri.Should().EndWith($"/{route}/{Today}"));
+        // Navigating renders nothing here, so queue behind the handler on the dispatcher instead of waiting for a render.
+        await layout.InvokeAsync(() => { });
+
+        navigation.Uri.Should().EndWith($"/{route}/{Today}");
         actions.Pending.Should().BeNull();
     }
 
@@ -43,9 +46,10 @@
         var navigation = Services.GetService<NavigationManager>();
 
         actions.Request(AppActionService.Trends);
-        var layout = RenderHome();
+        RenderHome();
 
-        layout.WaitForAssertion(() => navigation.Uri.Should().EndWith($"/trends/{Today}"));
+        // The layout handles a waiting shortcut in its first after-render, which has run by the time Render returns.
+        navigation.Uri.Should().EndWith($"/trends/{Today}");
     }
 
     [Fact]
@@ -73,7 +77,7 @@
     }
 
     [Fact]
-    public void Shortcut_OverAnOpenDialog_IsDroppedSoTheDialogKeepsItsWork()
+    public async Task Shortcut_OverAnOpenDialog_IsDroppedSoTheDialogKeepsItsWork()
     {
         var actions = Services.GetService<AppActionService>();
         var navigation = Services.GetService<NavigationManager>();
@@ -84,7 +88,10 @@
         Services.GetService<KeyEventService>().Entered(() => { });
         actions.Request(AppActionService.Trends);
 
-        layout.WaitForAssertion(() => actions.Pending.Should().BeNull());
+        // Dropping a shortcut renders nothing, so there is no render to wait on; queue behind the handler on the dispatcher instead.
+        await layout.InvokeAsync(() => { });
+
+        actions.Pending.Should().BeNull();
         navigation.Uri.Should().Be(uri);
     }
 }
