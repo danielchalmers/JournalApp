@@ -71,6 +71,10 @@
 
         // Verify a snackbar was displayed (MudBlazor creates a snackbar container)
         layout.FindAll(".mud-snackbar").Count.Should().BeGreaterThan(0);
+
+        // Opening the sheet again clears it, because the sheet sits where the snackbar does
+        cut.Find(".emoji-button").Click(); // Keep sync: the click handler awaits the sheet result; ClickAsync would block until the sheet closes.
+        await layout.WaitForAssertionAsync(() => layout.FindAll(".mud-snackbar").Count.Should().Be(0));
     }
 
     [Fact]

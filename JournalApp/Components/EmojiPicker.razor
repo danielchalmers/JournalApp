@@ -1,5 +1,6 @@
-﻿@namespace JournalApp
+@namespace JournalApp
 @inject IDialogService DialogService
+@inject ISnackbar Snackbar
 
 <EmojiButton OnClick="OpenSheet"
              AriaLabel="Choose emoji for day's mood">
@@ -28,6 +29,9 @@
             return;
 
         _isOpen = true;
+
+        // The sheet comes up exactly where snackbars sit, so one left over from the last pick would cover the faces.
+        Snackbar.Clear();
 
         try
         {
