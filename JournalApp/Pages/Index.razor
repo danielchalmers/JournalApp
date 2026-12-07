@@ -22,7 +22,7 @@
             <MudButton Class="today-button" Variant="Variant.Text" Color="Color.Primary" OnClick="GoHome">Today</MudButton>
         }
 
-        <MudMenu Icon="@Icons.Material.Rounded.MoreVert" aria-label="More options" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+        <MudMenu @ref="_menu" Icon="@Icons.Material.Rounded.MoreVert" aria-label="More options" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" OpenChanged="OnMenuOpenChanged">
             <MudMenuItem Icon="@Icons.Material.Rounded.DashboardCustomize" OnClick="ManageCategories" AutoClose="false">Elements</MudMenuItem>
             <MudMenuItem Icon="@Icons.Material.Rounded.Medication" OnClick="ManageMedications" AutoClose="false">Medications</MudMenuItem>
             <MudMenuItem Icon="@Icons.Material.Rounded.ShowChart" OnClick="OpenTrends" AutoClose="false">Trends</MudMenuItem>
@@ -132,6 +132,8 @@
     AppDbContext db;
     Day _day;
     DateTimeOffset _stoppedDate;
+    MudMenu _menu;
+    bool _menuOpen;
 
     [Parameter]
     public string OpenToDateString { get; set; }
@@ -208,6 +210,32 @@
                 logger.LogDebug($"Not switching to current day because {KeyEventService.CurrentDepth} dialogs are open");
             }
         }
+    }
+
+    // The menu is an overlay, so the back button should close it the same way it closes a dialog instead of leaving the app.
+    void OnMenuOpenChanged(bool open)
+    {
+        if (open == _menuOpen)
+            return;
+
+        _menuOpen = open;
+
+        if (open)
+            KeyEventService.Entered(() => InvokeAsync(_menu.CloseMenuAsync));
+        else
+            KeyEventService.Exited();
+    }
+
+    // Menu items that navigate leave the menu open, so it never reports closing and its back action has to be released here.
+    protected override ValueTask OnLocationChanging(LocationChangingContext e)
+    {
+        if (_menuOpen)
+        {
+            _menuOpen = false;
+            KeyEventService.Exited();
+        }
+
+        return base.OnLocationChanging(e);
     }
 
     async Task GoHome()
