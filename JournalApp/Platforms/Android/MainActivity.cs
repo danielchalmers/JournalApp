@@ -20,6 +20,12 @@ public class MainActivity : MauiAppCompatActivity
 
         base.OnCreate(savedInstanceState);
 
+        // Keeps the system splash up until the first page has drawn, so a cold start is one screen instead of the splash followed by a loading screen.
+        // After three seconds it lets go regardless, and the web loading screen covers whatever is still taking that long.
+        var splashHoldTimer = Stopwatch.StartNew();
+        var content = FindViewById(global::Android.Resource.Id.Content);
+        content.ViewTreeObserver.AddOnPreDrawListener(new SplashHold(content, () => App.FirstRender.Task.IsCompleted || splashHoldTimer.ElapsedMilliseconds > 3000));
+
         // The web layer dodges the keyboard itself by watching the visual viewport, so keep the window static and let CSS animate the dodge.
         // Pre-11 WebViews don't track the ime in the visual viewport, so fall back to the legacy resize there.
         if (OperatingSystem.IsAndroidVersionAtLeast(30))

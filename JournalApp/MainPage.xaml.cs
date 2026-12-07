@@ -23,7 +23,14 @@ public partial class MainPage : ContentPage
 #if ANDROID
         e.WebView.SetBackgroundColor(Android.Graphics.Color.Transparent);
 #elif WINDOWS
-        e.WebView.DefaultBackgroundColor = Microsoft.UI.Colors.Transparent;
+        // A transparent WebView2 shows the bare window rather than this page, so it is given the page color directly.
+        var background = BackgroundColor;
+        e.WebView.DefaultBackgroundColor = Windows.UI.Color.FromArgb(255, (byte)(background.Red * 255), (byte)(background.Green * 255), (byte)(background.Blue * 255));
+
+        // The loading screen's text takes its color from the color scheme, which WebView2 reads from the OS unless it is told the app's own theme.
+        e.WebView.CoreWebView2.Profile.PreferredColorScheme = background.GetLuminosity() < 0.5
+            ? Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark
+            : Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Light;
 #endif
     }
 }
