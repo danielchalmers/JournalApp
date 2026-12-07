@@ -11,12 +11,16 @@
 
 <header class="page-header">
     <div class="page-toolbar">
-        @* A top-level screen has no navigation icon, so the title leads and going back to today is an action beside the menu. *@
+        @* A top-level screen has no navigation icon, so the title leads. *@
         <MudText Typo="Typo.h6">Journal App</MudText>
 
         <MudSpacer />
 
-        <MudIconButton Class="today-button" Icon="@Icons.Material.Rounded.Today" OnClick="GoHome" aria-label="Go to today" />
+        @* Only offered away from today, and as a word, because a calendar icon here reads as a way into the calendar page. *@
+        @if (_day != null && _day.Date != DateOnly.FromDateTime(DateTime.Now))
+        {
+            <MudButton Class="today-button" Variant="Variant.Text" Color="Color.Primary" OnClick="GoHome">Today</MudButton>
+        }
 
         <MudMenu Icon="@Icons.Material.Rounded.MoreVert" aria-label="More options" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
             <MudMenuItem Icon="@Icons.Material.Rounded.DashboardCustomize" OnClick="ManageCategories" AutoClose="false">Elements</MudMenuItem>
@@ -76,7 +80,7 @@
                 }
                 else if (group.Key == "Notes")
                 {
-                    <MudText Class="list-group-title">Notes</MudText>
+                    <MudText Class="list-group-title">Today's notes</MudText>
                 }
 
                 <MudCard Class="data-point-group">

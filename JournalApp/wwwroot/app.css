@@ -173,7 +173,7 @@ textarea,
   margin: 0 auto !important;
   padding: 8px !important;
   /* Room to scroll the last row clear of the navigation bar the page now draws under. */
-  padding-bottom: calc(15vh + var(--ja-inset-bottom)) !important;
+  padding-bottom: calc(32px + var(--ja-inset-bottom)) !important;
   animation: fadeInUp var(--ja-motion-spatial);
 }
 
@@ -312,7 +312,8 @@ textarea,
 .mud-toggle-group .mud-toggle-item.mud-toggle-item-selected {
   background-color: var(--mud-palette-primary);
   color: var(--mud-palette-primary-text);
-  border-radius: var(--ja-shape-full);
+  /* Not the 999px full shape: animating from that down to a small corner shows nothing until the value passes the half height, which reads as a delay when deselecting. */
+  border-radius: var(--ja-shape-cap);
 }
 
 /* MudBlazor renders an unselected segment as an outlined button, whose own :active rule swaps the container to primary-hover, so the tonal fill vanished exactly while a finger was on it. */

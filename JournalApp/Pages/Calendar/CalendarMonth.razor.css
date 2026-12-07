@@ -42,8 +42,9 @@
   font-weight: 500;
 }
 
-/* M3 marks today with a solid primary ring instead of a dashed generic outline. */
+/* Today gets a thin primary ring with a gap of the container color inside it, so the ring reads as sitting around the mood tile instead of as a heavy border on it. */
 ::deep .calendar-day-current {
-  outline: 3px solid var(--mud-palette-primary);
-  outline-offset: -3px;
+  outline: 2px solid var(--mud-palette-primary);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--mud-palette-surface);
 }

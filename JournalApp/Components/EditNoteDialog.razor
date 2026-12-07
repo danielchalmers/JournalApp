@@ -14,7 +14,7 @@
 
             <MudSpacer />
 
-            <MudButton Class="submit-button" OnClick="Submit" Variant="Variant.Filled" Color="Color.Primary" DropShadow="false">Save</MudButton>
+            <MudButton Class="submit-button" OnClick="@(() => Submit())" Variant="Variant.Filled" Color="Color.Primary" DropShadow="false">Save</MudButton>
         </div>
     </TitleContent>
 
@@ -64,7 +64,7 @@
     {
         base.OnInitialized();
 
-        KeyEventService.Entered(() => Submit());
+        KeyEventService.Entered(() => Submit(fromBackButton: true));
     }
 
     void Cancel()
@@ -72,7 +72,7 @@
         KeyEventService.CancelDialog(MudDialog);
     }
 
-    void Submit()
+    void Submit(bool fromBackButton = false)
     {
         Point.Text = Text;
 
@@ -84,7 +84,9 @@
         else
         {
             logger.LogInformation("Submitting note");
-            HapticFeedback.Confirm();
+            // The system already plays its own haptic for the back button or gesture, so a second one from here reads as a double buzz.
+            if (!fromBackButton)
+                HapticFeedback.Confirm();
         }
 
         KeyEventService.CloseDialog(MudDialog, true);
