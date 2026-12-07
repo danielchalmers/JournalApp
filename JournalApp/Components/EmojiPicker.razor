@@ -1,28 +1,10 @@
 ﻿@namespace JournalApp
+@inject IDialogService DialogService
 
-<EmojiButton OnClick="TogglePicker"
+<EmojiButton OnClick="OpenSheet"
              AriaLabel="Choose emoji for day's mood">
     @(SelectedMood ?? DataPoint.Moods[0])
 </EmojiButton>
-
-<MudPopover Open="@_isOpen"
-            AnchorOrigin="Origin.TopLeft"
-            TransformOrigin="Origin.TopLeft"
-            Class="emoji-popover">
-    <div class="emoji-popover-content">
-        @foreach (var mood in DataPoint.Moods)
-        {
-            <EmojiButton OnClick="@(() => OnMoodClicked(mood))"
-                         AriaLabel="@($"Select {mood} mood")">
-                @mood
-            </EmojiButton>
-        }
-    </div>
-</MudPopover>
-
-<MudOverlay @bind-Visible="@_isOpen"
-            AutoClose
-            LockScroll="false" />
 
 @code {
     private bool _isOpen;
@@ -30,17 +12,33 @@
     [Parameter]
     public string SelectedMood { get; set; }
 
+    /// <summary>
+    /// The heading of the sheet, which is the name of the element being rated.
+    /// </summary>
+    [Parameter]
+    public string Title { get; set; }
+
     [Parameter]
     public EventCallback<string> OnMoodSelected { get; set; }
 
-    private void TogglePicker()
+    private async Task OpenSheet()
     {
-        _isOpen = !_isOpen;
-    }
+        // A second tap while the sheet is animating in would otherwise stack another one on top.
+        if (_isOpen)
+            return;
 
-    private async Task OnMoodClicked(string mood)
-    {
-        _isOpen = false;
-        await OnMoodSelected.InvokeAsync(mood);
+        _isOpen = true;
+
+        try
+        {
+            var mood = await MoodSheet.ShowDialog(DialogService, Title, SelectedMood);
+
+            if (mood != null)
+                await OnMoodSelected.InvokeAsync(mood);
+        }
+        finally
+        {
+            _isOpen = false;
+        }
     }
 }

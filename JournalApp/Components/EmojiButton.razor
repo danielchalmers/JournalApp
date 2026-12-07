@@ -1,8 +1,9 @@
 ﻿@namespace JournalApp
 
-<MudButton Class="emoji-button"
+<MudButton Class="@(Selected ? "emoji-button emoji-button-selected" : "emoji-button")"
            OnClick="OnClick"
-           aria-label="@AriaLabel">
+           aria-label="@AriaLabel"
+           aria-pressed="@(Selected ? "true" : null)">
     @if (ChildContent != null)
     {
         <MudText Typo="Typo.h4" HtmlTag="span">@ChildContent</MudText>
@@ -18,4 +19,10 @@
 
     [Parameter]
     public string AriaLabel { get; set; }
+
+    /// <summary>
+    /// Marks this as the current choice among several.
+    /// </summary>
+    [Parameter]
+    public bool Selected { get; set; }
 }

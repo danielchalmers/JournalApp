@@ -1,4 +1,4 @@
-﻿@namespace JournalApp.Tests
+@namespace JournalApp.Tests
 @inherits JaTestContext
 
 @code {
@@ -24,15 +24,12 @@
 
         var cut = layout.FindComponent<DataPointView>();
 
-        // Click the emoji button to open the popover
-        await cut.Find(".emoji-button").ClickAsync();
+        // Click the emoji button to open the sheet
+        cut.Find(".emoji-button").Click(); // Keep sync: the click handler awaits the sheet result; ClickAsync would block until the sheet closes.
 
-        await layout.WaitForAssertionAsync(() => layout.FindAll("div.mud-popover-open").Count.Should().Be(1));
-        
-        // Click the first emoji button in the popover
-        await layout.WaitForAssertionAsync(() => layout.FindAll(".emoji-popover-content .emoji-button").Count.Should().BeGreaterThan(0));
-        var emojiButtons = layout.FindAll(".emoji-popover-content .emoji-button");
-        await emojiButtons[0].ClickAsync();
+        // Clear puts the placeholder mood back
+        await layout.WaitForAssertionAsync(() => layout.FindAll(".mood-sheet-clear").Count.Should().Be(1));
+        await layout.Find(".mood-sheet-clear").ClickAsync();
         
         point.Mood.Should().Be("🤔");
     }
@@ -58,15 +55,15 @@
 
         var cut = layout.FindComponent<DataPointView>();
 
-        // Open the mood popover
-        await cut.Find(".emoji-button").ClickAsync();
+        // Open the mood sheet
+        cut.Find(".emoji-button").Click(); // Keep sync: the click handler awaits the sheet result; ClickAsync would block until the sheet closes.
 
         // Find and click the sob emoji (😭 is the last item in DataPoint.Moods)
         var sobEmoji = DataPoint.Moods[^1];  // Get the last mood (sob emoji)
         sobEmoji.Should().Be("😭");  // Verify it's the sob emoji
         
-        await layout.WaitForAssertionAsync(() => layout.FindAll(".emoji-popover-content .emoji-button").Count.Should().Be(DataPoint.Moods.Count));
-        var emojiButtons = layout.FindAll(".emoji-popover-content .emoji-button");
+        await layout.WaitForAssertionAsync(() => layout.FindAll(".mood-sheet-options .emoji-button").Count.Should().Be(DataPoint.Moods.Count - 1));
+        var emojiButtons = layout.FindAll(".mood-sheet-options .emoji-button");
         await emojiButtons[^1].ClickAsync();  // Click the last emoji button (sob emoji)
 
         // Verify mood was set

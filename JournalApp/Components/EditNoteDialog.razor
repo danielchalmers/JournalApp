@@ -4,23 +4,20 @@
 @inject KeyEventService KeyEventService
 @inject HapticFeedbackService HapticFeedback
 
-@* An M3 full-screen dialog: writing gets the whole screen, with close on the leading edge and the confirming action on the trailing edge of the top bar. *@
-<MudDialog Class="note-dialog" DefaultFocus="DefaultFocus.None">
+<MudDialog DefaultFocus="DefaultFocus.FirstChild" OnBackdropClick="@(() => Submit())">
     <TitleContent>
-        <div class="page-toolbar">
-            <MudIconButton Class="cancel-button" Icon="@Icons.Material.Rounded.Close" aria-label="Discard changes" OnClick="Cancel" />
-
-            <MudText Typo="Typo.h6">@Title</MudText>
-
-            <MudSpacer />
-
-            <MudButton Class="submit-button" OnClick="@(() => Submit())" Variant="Variant.Filled" Color="Color.Primary" DropShadow="false">Save</MudButton>
-        </div>
+        <MudText Typo="Typo.h6">@Title</MudText>
     </TitleContent>
 
     <DialogContent>
-        <MudTextField @bind-Value="Text" Placeholder="@Placeholder" Lines="8" Sizing="InputSizing.Auto" Underline="false" Immediate AutoFocus />
+        <MudTextField @bind-Value="Text" Typo="Typo.body2" Placeholder="@Placeholder" Lines="8" Sizing="InputSizing.Auto" Underline="false" Immediate />
     </DialogContent>
+
+    <DialogActions>
+        <MudButton Class="cancel-button" OnClick="Cancel" Color="Color.Primary">Cancel</MudButton>
+
+        <MudButton Class="submit-button" OnClick="@(() => Submit())" Color="Color.Primary">Save</MudButton>
+    </DialogActions>
 </MudDialog>
 
 @code {
@@ -95,7 +92,7 @@
     public static async Task<bool> ShowDialog(IDialogService dialogService, DataPoint point)
     {
         var parameters = new DialogParameters<EditNoteDialog> { { x => x.Point, point } };
-        var dialog = await dialogService.ShowAsync<EditNoteDialog>(parameters, new DialogOptions { FullScreen = true });
+        var dialog = await dialogService.ShowAsync<EditNoteDialog>(parameters);
         var result = await dialog.Result;
         return !result.Canceled;
     }

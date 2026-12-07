@@ -198,24 +198,27 @@ textarea,
   animation-name: shared-axis-back;
 }
 
-/* Changing day is the same gesture one level down: tomorrow comes in from the right, yesterday from the left. */
-.main-timeline.day-forward-a,
-.main-timeline.day-forward-b,
-.main-timeline.day-back-a,
-.main-timeline.day-back-b {
-  animation: shared-axis-forward var(--ja-motion-spatial);
+/* Changing day is tapped many times in a row, so it gets no movement at all: sliding the whole timeline on every tap is queasy by the third one. */
+/* A short dip in opacity is enough to show the content changed. Effects timing, so nothing overshoots. */
+.main-timeline.day-change-a {
+  animation: day-change var(--ja-motion-effects);
 }
 
-.main-timeline.day-forward-b {
-  animation-name: shared-axis-forward-alt;
+.main-timeline.day-change-b {
+  animation: day-change-alt var(--ja-motion-effects);
 }
 
-.main-timeline.day-back-a {
-  animation-name: shared-axis-back;
+@keyframes day-change {
+  from {
+    opacity: 0.3;
+  }
 }
 
-.main-timeline.day-back-b {
-  animation-name: shared-axis-back-alt;
+/* An identical twin, because a CSS animation only replays when its name changes. */
+@keyframes day-change-alt {
+  from {
+    opacity: 0.3;
+  }
 }
 
 @keyframes shared-axis-forward {
@@ -226,21 +229,6 @@ textarea,
 }
 
 @keyframes shared-axis-back {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-}
-
-/* Identical twins, because a CSS animation only replays when its name changes. */
-@keyframes shared-axis-forward-alt {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-}
-
-@keyframes shared-axis-back-alt {
   from {
     opacity: 0;
     transform: translateX(-30px);
@@ -551,7 +539,7 @@ label.mud-switch.mud-disabled .mud-switch-span {
 }
 
 /* Cap dialogs to the shrunken container instead of MudBlazor's viewport-based max-height. */
-.mud-dialog:not(.mud-dialog-fullscreen) {
+.mud-dialog {
   max-height: calc(100% - 32px);
 }
 
@@ -635,47 +623,6 @@ body::after {
   border-color: var(--mud-palette-lines-inputs);
 }
 
-/* M3 full-screen dialog: no scrim margin, no rounded corners, and a top bar in place of the headline and the action row. */
-.mud-dialog-container:has(> .mud-dialog-fullscreen) {
-  padding: 0;
-}
-
-.mud-dialog.mud-dialog-fullscreen {
-  padding: var(--ja-inset-top) var(--ja-inset-right) 0 var(--ja-inset-left) !important;
-  gap: 0 !important;
-  max-height: none;
-  border-radius: 0;
-  box-shadow: none;
-  --mud-palette-surface: var(--mud-palette-background);
-}
-
-.mud-dialog-fullscreen .mud-dialog-title {
-  display: block;
-}
-
-.mud-dialog-fullscreen .mud-dialog-title .mud-typography-h6 {
-  font-size: 22px;
-  line-height: inherit;
-}
-
-.mud-dialog-fullscreen .page-toolbar {
-  padding-inline-end: 12px;
-}
-
-/* The writing area is the page: it scrolls under the bar and keeps the same 16dp gutters as a page of rows. */
-.mud-dialog-fullscreen .mud-dialog-content {
-  padding: 8px 16px calc(24px + max(0px, calc(var(--ja-inset-bottom) - var(--keyboard-inset, 0px)))) !important;
-  color: var(--mud-palette-text-primary);
-}
-
-/* On a wide window the editor keeps the page's reading width instead of running edge to edge. */
-.mud-dialog-fullscreen .mud-dialog-title,
-.mud-dialog-fullscreen .mud-dialog-content {
-  width: 100%;
-  max-width: 960px;
-  margin-inline: auto !important;
-}
-
 .dose-details {
   overflow-wrap: anywhere;
 }
@@ -731,10 +678,71 @@ body::after {
   background-color: var(--mud-palette-gray-lighter);
 }
 
-.emoji-popover-content {
+.emoji-button-selected {
+  background-color: var(--mud-palette-secondary-lighten);
+}
+
+/* M3 modal bottom sheet: full width on the bottom edge, extra-large top corners, a drag handle, and padding that clears the navigation bar it sits over. */
+.mud-dialog-container:has(> .bottom-sheet) {
+  padding: 0;
+  align-items: flex-end;
+}
+
+.mud-dialog.bottom-sheet {
+  width: 100% !important;
+  max-width: 640px;
+  margin: 0;
+  padding: 0 16px calc(8px + var(--ja-inset-bottom)) !important;
+  gap: 0 !important;
+  border-radius: var(--ja-shape-xl) var(--ja-shape-xl) 0 0;
+  animation: bottom-sheet-rise var(--ja-motion-effects);
+  transition: transform var(--ja-motion-effects);
+  touch-action: none;
+}
+
+@keyframes bottom-sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.mood-sheet-handle {
+  width: 32px;
+  height: 4px;
+  margin: 12px auto;
+  border-radius: 2px;
+  background-color: var(--mud-palette-text-secondary);
+  opacity: 0.4;
+}
+
+.mood-sheet-title {
+  padding: 4px 8px 12px;
+  color: var(--mud-palette-text-primary);
+}
+
+/* Seven faces share the row evenly, so they stay as large as the screen allows without wrapping on a narrow phone. */
+.mood-sheet-options {
   display: flex;
-  flex-direction: column;
-  border-radius: var(--ja-shape-lg);
+  justify-content: space-between;
+}
+
+.mood-sheet-options .emoji-button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 56px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background-color: transparent;
+}
+
+.mood-sheet-options .emoji-button.emoji-button-selected {
+  background-color: var(--mud-palette-secondary-lighten);
+}
+
+.mood-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
 }
 
 /* M3 list section headers are title-small on onSurfaceVariant, whether they are plain labels or links into the page that manages the group. */
@@ -989,6 +997,11 @@ a.list-group-title {
 
   .calendar-day-cell:active {
     transform: none;
+  }
+
+  .main-timeline,
+  .mud-dialog.bottom-sheet {
+    animation: none !important;
   }
 }
 

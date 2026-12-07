@@ -51,6 +51,30 @@
             var elementTop = document.querySelector(descendantSelector).offsetTop - document.querySelector(ancestorSelector).offsetTop;
             document.scrollingElement.scrollTo({ top: elementTop, behavior: scrollBehavior });
         }
+
+        // A bottom sheet follows the finger when dragged down and dismisses past a short distance, the same way tapping its scrim does.
+        let sheet = null, sheetStartY = 0, sheetOffset = 0;
+        document.addEventListener('touchstart', e => {
+            sheet = e.target.closest('.bottom-sheet');
+            sheetStartY = e.touches[0].clientY;
+            sheetOffset = 0;
+        }, { passive: true });
+        document.addEventListener('touchmove', e => {
+            if (!sheet) return;
+            sheetOffset = Math.max(0, e.touches[0].clientY - sheetStartY);
+            sheet.style.transition = 'none';
+            sheet.style.transform = `translateY(${sheetOffset}px)`;
+        }, { passive: true });
+        document.addEventListener('touchend', () => {
+            if (!sheet) return;
+            if (sheetOffset > 56) {
+                sheet.parentElement.querySelector('.mud-overlay')?.click();
+            } else {
+                sheet.style.transition = '';
+                sheet.style.transform = '';
+            }
+            sheet = null;
+        }, { passive: true });
     </script>
 
 </body>
