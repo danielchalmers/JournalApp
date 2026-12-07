@@ -83,4 +83,20 @@ public class KeyEventServiceTests
 
         service.OnBackButtonPressed().Should().BeFalse();
     }
+
+    [Fact]
+    public void DepthChanged_IsRaisedOnEnterExitAndReset()
+    {
+        var service = NewService();
+        var depths = new List<int>();
+        service.DepthChanged += () => depths.Add(service.CurrentDepth);
+
+        service.Entered(() => { });
+        service.Entered(() => { });
+        service.Exited();
+        service.ResetStack();
+
+        // The platform back callback turns itself on and off from these, so each one has to arrive after the stack has already changed.
+        depths.Should().Equal(1, 2, 1, 0);
+    }
 }

@@ -1,4 +1,4 @@
-﻿using Android.App;
+using Android.App;
 using Android.Content.PM;
 using Android.OS;
 using JournalApp.Platforms.Android;
@@ -8,6 +8,9 @@ namespace JournalApp;
 [Activity(Theme = "@style/Maui.SplashTheme", LaunchMode = LaunchMode.SingleInstance, MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
+    KeyEventService _keyEventService;
+    OnBackPressedCallbackProxy _backCallback;
+
     protected override void OnCreate(Bundle savedInstanceState)
     {
         // The WebView's selection handles, magnifier and caret are native chrome tinted from the activity theme, and the theme is read once when the view is created.
@@ -28,15 +31,33 @@ public class MainActivity : MauiAppCompatActivity
         if (OperatingSystem.IsAndroidVersionAtLeast(29))
             Window.NavigationBarContrastEnforced = false;
 
-        var backCallback = new OnBackPressedCallbackProxy(() =>
-        {
-            var service = IPlatformApplication.Current.Services.GetService<KeyEventService>();
+        _keyEventService = IPlatformApplication.Current.Services.GetService<KeyEventService>();
 
+        _backCallback = new OnBackPressedCallbackProxy(() =>
+        {
             // Go back to the last app if no dialogs or pages were handled.
-            if (!service.OnBackButtonPressed())
+            if (!_keyEventService.OnBackButtonPressed())
                 MoveTaskToBack(false);
         });
 
-        OnBackPressedDispatcher.AddCallback(this, backCallback);
+        OnBackPressedDispatcher.AddCallback(this, _backCallback);
+
+        _keyEventService.DepthChanged += UpdateBackCallback;
+        UpdateBackCallback();
+    }
+
+    protected override void OnDestroy()
+    {
+        _keyEventService.DepthChanged -= UpdateBackCallback;
+
+        base.OnDestroy();
+    }
+
+    // With nothing of ours to close, the callback steps aside so the system handles back itself and can play its back-to-home preview.
+    // Before Android 12 the system would finish the activity instead of keeping it in the background, so the callback stays on there.
+    void UpdateBackCallback()
+    {
+        // Posted rather than set inline, so the change never lands in the middle of a back press that is still being dispatched.
+        Window?.DecorView?.Post(() => _backCallback.Enabled = !OperatingSystem.IsAndroidVersionAtLeast(31) || _keyEventService.CurrentDepth > 0);
     }
 }

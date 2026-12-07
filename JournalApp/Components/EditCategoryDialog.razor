@@ -15,7 +15,7 @@
 
             @if (Group == null)
             {
-                <MudSelect Label="Type" @bind-Value="Type" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="@(Category != null)" Immediate>
+                <MudSelect @ref="_typeSelect" Label="Type" @bind-Value="Type" OpenChanged="OnTypeOpenChanged" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="@(Category != null)" Immediate>
                     <MudSelectItem Value="PointType.Bool">Yes or no</MudSelectItem>
                     <MudSelectItem Value="PointType.LowToHigh">Low to high</MudSelectItem>
                     <MudSelectItem Value="PointType.MildToSevere">Mild to severe</MudSelectItem>
@@ -66,6 +66,22 @@
 
 @code {
     MudForm _form;
+    MudSelect<PointType> _typeSelect;
+    bool _typeOpen;
+
+    // With the dropdown open, the back button should close just the dropdown rather than submit the whole dialog underneath it.
+    void OnTypeOpenChanged(bool open)
+    {
+        if (open == _typeOpen)
+            return;
+
+        _typeOpen = open;
+
+        if (open)
+            KeyEventService.Entered(() => InvokeAsync(() => _typeSelect.CloseMenu()));
+        else
+            KeyEventService.Exited();
+    }
 
     [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
 
