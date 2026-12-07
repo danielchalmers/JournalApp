@@ -974,6 +974,190 @@ a.list-group-title {
   }
 }
 
+/* The weather that passes over the screen when a mood is picked. It is decoration only: it takes no input, and it is faint enough to read through. */
+.mood-effect {
+  position: fixed;
+  inset: 0;
+  /* Above the sticky header so the sky is one piece, and below dialogs and snackbars. */
+  z-index: 1300;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.mood-particle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-size: calc(26px * var(--scale));
+  line-height: 1;
+  opacity: 0;
+  animation: 1s var(--delay) ease-out both;
+  will-change: transform, opacity;
+}
+
+/* A tint over the whole screen for the moods where the light itself changes. */
+.mood-effect::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: mood-wash 1.4s ease-in-out both;
+}
+
+@keyframes mood-wash {
+  30%, 60% {
+    opacity: 1;
+  }
+}
+
+.mood-effect-sparkle .mood-particle {
+  animation-name: mood-sparkle;
+  animation-duration: 0.9s;
+}
+
+@keyframes mood-sparkle {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+  45% {
+    opacity: 0.8;
+    transform: scale(1.15) rotate(10deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6) rotate(40deg) translateY(-24px);
+  }
+}
+
+.mood-effect-sunshine::before {
+  background: radial-gradient(circle at 100% 0%, rgb(255 200 60 / 0.3), transparent 60%);
+}
+
+.mood-effect-sunshine .mood-particle {
+  left: auto;
+  right: 16px;
+  top: calc(var(--ja-inset-top, 0px) + 12px);
+  font-size: 72px;
+  animation-name: mood-sunshine;
+  animation-duration: 1.4s;
+  animation-delay: 0s;
+}
+
+@keyframes mood-sunshine {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-60deg) scale(0.6);
+  }
+  40%, 65% {
+    opacity: 0.85;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px) rotate(40deg) scale(1.05);
+  }
+}
+
+.mood-effect-petals .mood-particle {
+  top: calc(var(--y) * 0.5);
+  animation-name: mood-petals;
+  animation-duration: 1.1s;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes mood-petals {
+  from {
+    opacity: 0;
+    transform: translate(0, -20px) rotate(0deg);
+  }
+  35%, 65% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 22vh) rotate(160deg);
+  }
+}
+
+.mood-effect-clouds .mood-particle {
+  top: calc(var(--y) * 0.45 + 8%);
+  font-size: calc(54px * var(--scale));
+  /* A white cloud vanishes against a light page, so it is taken down to an overcast grey. */
+  filter: brightness(0.82);
+  animation-name: mood-clouds;
+  animation-duration: 1.1s;
+  animation-timing-function: linear;
+}
+
+@keyframes mood-clouds {
+  from {
+    opacity: 0;
+    transform: translateX(-12vw);
+  }
+  35%, 65% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12vw);
+  }
+}
+
+/* The three rainy moods share one drop and differ in how many there are, how fast they fall and how dark the sky gets. */
+.mood-effect-drizzle .mood-particle,
+.mood-effect-rain .mood-particle,
+.mood-effect-downpour .mood-particle {
+  top: -6%;
+  width: 2px;
+  height: calc(18px * var(--scale));
+  border-radius: 1px;
+  background: rgb(110 150 210 / 0.55);
+  animation-name: mood-rain;
+  animation-timing-function: linear;
+}
+
+.mood-effect-drizzle .mood-particle {
+  animation-duration: 1.1s;
+}
+
+.mood-effect-rain .mood-particle {
+  animation-duration: 0.9s;
+}
+
+.mood-effect-downpour .mood-particle {
+  animation-duration: 0.7s;
+  animation-iteration-count: 2;
+  animation-delay: calc(var(--delay) * 0.25);
+}
+
+@keyframes mood-rain {
+  from {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15%, 80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-4vw, 112vh);
+  }
+}
+
+.mood-effect-drizzle::before {
+  background: linear-gradient(rgb(120 130 150 / 0.1), transparent 50%);
+}
+
+.mood-effect-rain::before {
+  background: linear-gradient(rgb(90 105 135 / 0.16), transparent 60%);
+}
+
+.mood-effect-downpour::before {
+  background: linear-gradient(rgb(70 85 115 / 0.22), transparent 70%);
+}
+
 /* Android honors Remove animations under accessibility settings, so drop every entrance, transition and transform the app adds. */
 /* The scroll-driven header lift stays: it is tied to scroll position rather than to time, and it is the only cue that content is passing underneath. */
 @media (prefers-reduced-motion: reduce) {
@@ -998,6 +1182,10 @@ a.list-group-title {
 
   .mud-dialog.bottom-sheet {
     animation: none !important;
+  }
+
+  .mood-effect {
+    display: none;
   }
 }
 

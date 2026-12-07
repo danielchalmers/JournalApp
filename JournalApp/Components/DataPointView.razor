@@ -9,6 +9,7 @@
 @if (Point.Type == PointType.Mood)
 {
     <EmojiPicker SelectedMood="@Point.Mood" Title="@Point.Category?.Name" OnMoodSelected="OnMoodSelected" />
+    <MoodEffect @ref="_moodEffect" />
 }
 else if (Point.Type == PointType.Sleep)
 {
@@ -189,11 +190,14 @@ else if (Point.Type == PointType.Medication)
         await StateChanged.InvokeAsync();
     }
 
+    MoodEffect _moodEffect;
+
     void OnMoodSelected(string mood)
     {
         logger.LogDebug("Mood selected: {mood}", mood);
         DataPointService.SetMood(Point, mood);
         HapticFeedback.Tick();
+        _ = _moodEffect.Play(mood);
 
         // Show a motivational quote when the sob emoji is selected
         if (mood == DataPoint.Moods[^1])  // Sob emoji (😭) is the last mood in the list

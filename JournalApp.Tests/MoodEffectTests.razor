@@ -1,0 +1,64 @@
+@namespace JournalApp.Tests
+@inherits JaTestContext
+
+@code {
+    [Theory]
+    [InlineData("🤩", "sparkle")]
+    [InlineData("😀", "sunshine")]
+    [InlineData("🙂", "petals")]
+    [InlineData("😐", "clouds")]
+    [InlineData("😕", "drizzle")]
+    [InlineData("😢", "rain")]
+    [InlineData("😭", "downpour")]
+    public void EveryMood_HasItsOwnEffect(string mood, string style)
+    {
+        var cut = Render<MoodEffect>();
+
+        _ = cut.InvokeAsync(() => cut.Instance.Play(mood));
+
+        cut.WaitForAssertion(() => cut.Find(".mood-effect").ClassList.Should().Contain($"mood-effect-{style}"));
+        cut.FindAll(".mood-particle").Should().NotBeEmpty();
+    }
+
+    [Fact]
+    public void Effect_IsDecorationOnly_AndRemovesItself()
+    {
+        var cut = Render<MoodEffect>();
+
+        _ = cut.InvokeAsync(() => cut.Instance.Play("😀"));
+
+        cut.WaitForAssertion(() => cut.Find(".mood-effect").GetAttribute("aria-hidden").Should().Be("true"));
+        cut.WaitForAssertion(() => cut.FindAll(".mood-effect").Should().BeEmpty(), TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public void ParticleStyles_UseInvariantNumbers()
+    {
+        // A decimal comma in a custom property would silently break the animation in cultures that use one.
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new("de-DE");
+            var cut = Render<MoodEffect>();
+
+            _ = cut.InvokeAsync(() => cut.Instance.Play("🤩"));
+
+            cut.WaitForAssertion(() => cut.FindAll(".mood-particle").Should().NotBeEmpty());
+            cut.FindAll(".mood-particle").Should().OnlyContain(p => !p.GetAttribute("style").Contains(','));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    [Fact]
+    public async Task ClearingTheMood_PlaysNothing()
+    {
+        var cut = Render<MoodEffect>();
+
+        await cut.InvokeAsync(() => cut.Instance.Play(DataPoint.Moods[0]));
+
+        cut.FindAll(".mood-effect").Should().BeEmpty();
+    }
+}

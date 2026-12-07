@@ -1,0 +1,72 @@
+@namespace JournalApp
+@using System.Globalization
+
+@* A brief wash of weather across the screen when a mood is picked. It sits over the page but takes no input, and is gone in a second and a half. *@
+@if (_particles != null)
+{
+    <div class="mood-effect mood-effect-@_style" aria-hidden="true" @key="_run">
+        @foreach (var particle in _particles)
+        {
+            <span class="mood-particle" style="@particle.Style">@particle.Glyph</span>
+        }
+    </div>
+}
+
+@code {
+    // How long the layer stays in the page, which is the longest animation plus the longest stagger.
+    const int LifetimeMilliseconds = 1500;
+
+    static readonly Dictionary<string, (string Style, string[] Glyphs, int Count)> Effects = new()
+    {
+        ["🤩"] = ("sparkle", ["✨", "⭐", "🌟"], 14),
+        ["😀"] = ("sunshine", ["☀️"], 1),
+        ["🙂"] = ("petals", ["🌸", "🌼"], 8),
+        ["😐"] = ("clouds", ["☁️"], 4),
+        ["😕"] = ("drizzle", [""], 10),
+        ["😢"] = ("rain", [""], 22),
+        ["😭"] = ("downpour", [""], 34),
+    };
+
+    readonly Random _random = new();
+    List<(string Glyph, string Style)> _particles;
+    string _style;
+    int _run;
+
+    /// <summary>
+    /// Plays the effect for a mood, replacing any that is still running. Moods without one, like the placeholder, do nothing.
+    /// </summary>
+    public async Task Play(string mood)
+    {
+        if (mood == null || !Effects.TryGetValue(mood, out var effect))
+            return;
+
+        var run = ++_run;
+        _style = effect.Style;
+        _particles = [];
+
+        for (var i = 0; i < effect.Count; i++)
+        {
+            // Spread evenly across the width with a little jitter, so a small number of particles never clumps on one side.
+            var x = (i + _random.NextDouble()) * 100 / effect.Count;
+            var y = _random.NextDouble() * 100;
+            var delay = _random.Next(0, 400);
+            var scale = 0.7 + _random.NextDouble() * 0.6;
+            var drift = _random.Next(-8, 9);
+
+            _particles.Add((
+                effect.Glyphs[i % effect.Glyphs.Length],
+                string.Create(CultureInfo.InvariantCulture, $"--x:{x:0.#}%;--y:{y:0.#}%;--delay:{delay}ms;--scale:{scale:0.##};--drift:{drift}vw")));
+        }
+
+        StateHasChanged();
+
+        await Task.Delay(LifetimeMilliseconds);
+
+        // A newer pick owns the layer now and will clear it itself.
+        if (run != _run)
+            return;
+
+        _particles = null;
+        StateHasChanged();
+    }
+}
