@@ -55,7 +55,7 @@
 </header>
 
 <main class="page-body">
-    <div class="main-timeline @_dayMotionClass">
+    <div class="main-timeline">
         @foreach (var group in db.Categories.Where(x => x.Enabled && !x.Deleted).GroupBy(x => x.Group))
         {
             @if (group.Key == "Notes" && PreferenceService.HideNotes)
@@ -132,8 +132,6 @@
     AppDbContext db;
     Day _day;
     DateTimeOffset _stoppedDate;
-    string _dayMotionClass;
-    bool _dayMotionFlip;
 
     [Parameter]
     public string OpenToDateString { get; set; }
@@ -229,13 +227,6 @@
     {
         var sw = Stopwatch.StartNew();
         var pendingChangesBeforeSave = db.ChangeTracker.Entries().Count(e => e.State != EntityState.Unchanged);
-
-        // The new day fades in. A CSS animation only restarts when its name changes, so two identical ones alternate rather than recreating the timeline.
-        if (_day != null && date != _day.Date)
-        {
-            _dayMotionFlip = !_dayMotionFlip;
-            _dayMotionClass = _dayMotionFlip ? "day-change-a" : "day-change-b";
-        }
 
         var phaseStopwatch = Stopwatch.StartNew();
         await db.SaveChangesAsync(); // Save any changes that could have been made from the DataPointViews.

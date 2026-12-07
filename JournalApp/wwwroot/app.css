@@ -89,7 +89,10 @@ textarea,
   min-width: 0;
 }
 
+/* The page transition slides the body sideways, which would otherwise widen the document and flash a horizontal scrollbar while it plays. */
+/* Clip rather than hidden, so this does not become a scroll container and the sticky header keeps working. */
 .page {
+  overflow-x: clip;
 }
 
 /* M3 small top app bar: 64dp tall, title-large title, trailing icons on the neutral action color. */
@@ -196,29 +199,6 @@ textarea,
 
 .page-back .page-body {
   animation-name: shared-axis-back;
-}
-
-/* Changing day is tapped many times in a row, so it gets no movement at all: sliding the whole timeline on every tap is queasy by the third one. */
-/* A short dip in opacity is enough to show the content changed. Effects timing, so nothing overshoots. */
-.main-timeline.day-change-a {
-  animation: day-change var(--ja-motion-effects);
-}
-
-.main-timeline.day-change-b {
-  animation: day-change-alt var(--ja-motion-effects);
-}
-
-@keyframes day-change {
-  from {
-    opacity: 0.3;
-  }
-}
-
-/* An identical twin, because a CSS animation only replays when its name changes. */
-@keyframes day-change-alt {
-  from {
-    opacity: 0.3;
-  }
 }
 
 @keyframes shared-axis-forward {
@@ -999,7 +979,6 @@ a.list-group-title {
     transform: none;
   }
 
-  .main-timeline,
   .mud-dialog.bottom-sheet {
     animation: none !important;
   }
