@@ -223,6 +223,12 @@ public sealed partial class PreferenceService : IPreferences, IDisposable
                 StatusBar.SetColor(background);
 
             StatusBar.SetStyle(IsDarkMode ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent);
+
+#if ANDROID
+            // The 3-button bar is transparent over the app, so its buttons have to follow the in-app theme the same way the status bar icons do.
+            if (_application.Windows.Count > 0 && _application.Windows[0].Page is ContentPage navigationPage)
+                CommunityToolkit.Maui.PlatformConfiguration.AndroidSpecific.NavigationBar.SetStyle(navigationPage, IsDarkMode ? NavigationBarStyle.LightContent : NavigationBarStyle.DarkContent);
+#endif
         }
     }
 
