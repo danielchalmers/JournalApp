@@ -64,7 +64,7 @@ textarea,
 
 #loading-text {
   font-family: "Roboto", system-ui, sans-serif;
-  font-size: 6vw;
+  font-size: min(6vw, 25px);
 }
 
 /* The day, month and year switcher is a full-corner container that rests above the page, like an M3 search bar. */
