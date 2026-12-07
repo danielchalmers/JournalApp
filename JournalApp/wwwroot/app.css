@@ -51,7 +51,7 @@ textarea,
   caret-color: var(--mud-palette-primary);
 }
 
-/* Background colors come from the theme-matched media queries at the bottom so the native splash, this loading screen, and the app all share one tone. */
+/* No background of its own: the WebView is transparent until the app paints, so the native page behind it shows through in the palette the app is about to use. */
 #splash-screen {
   display: flex;
   align-items: center;
@@ -1002,13 +1002,13 @@ a.list-group-title {
 }
 
 @media (prefers-color-scheme: dark) {
-  .status-bar-safe-area, #splash-screen {
+  .status-bar-safe-area {
     background-color: #181215;
   }
 }
 
 @media (prefers-color-scheme: light) {
-  .status-bar-safe-area, #splash-screen {
+  .status-bar-safe-area {
     background-color: #FFF8F9;
   }
 }

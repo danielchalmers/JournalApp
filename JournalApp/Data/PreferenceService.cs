@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Core.Platform;
 using MudBlazor;
 using MudBlazor.Utilities;
@@ -195,6 +195,18 @@ public sealed partial class PreferenceService : IPreferences, IDisposable
     }
 
     /// <summary>
+    /// The page background of the active palette and mode, for the native surfaces that sit behind the web layer.
+    /// </summary>
+    public Color PageBackground
+    {
+        get
+        {
+            var background = IsDarkMode ? GetTheme().PaletteDark.Background : GetTheme().PaletteLight.Background;
+            return Color.FromRgb(background.R, background.G, background.B);
+        }
+    }
+
+    /// <summary>
     /// Pushes the active theme out to the native chrome that the web layer can't reach.
     /// </summary>
     public void ApplyPlatformTheme()
@@ -208,8 +220,7 @@ public sealed partial class PreferenceService : IPreferences, IDisposable
         if (_application.UserAppTheme != SelectedAppTheme)
             _application.UserAppTheme = SelectedAppTheme;
 
-        var surface = IsDarkMode ? GetTheme().PaletteDark.Background : GetTheme().PaletteLight.Background;
-        var background = Color.FromRgb(surface.R, surface.G, surface.B);
+        var background = PageBackground;
 
         // The first frames, before the web layer has painted, show this page background through the transparent WebView.
         if (_application.Windows.Count > 0 && _application.Windows[0].Page is ContentPage page)

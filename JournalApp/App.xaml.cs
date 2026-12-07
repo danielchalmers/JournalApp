@@ -1,4 +1,4 @@
-﻿namespace JournalApp;
+namespace JournalApp;
 
 public partial class App : Application
 {
@@ -19,7 +19,9 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState activationState)
     {
-        var window = new Window(new MainPage());
+        // The page shows through the transparent WebView until the app paints, so it starts in the palette the app is about to use instead of the stock one.
+        var preferences = IPlatformApplication.Current.Services.GetRequiredService<PreferenceService>();
+        var window = new Window(new MainPage { BackgroundColor = preferences.PageBackground });
         Window = window;
 
         LaunchCount++;

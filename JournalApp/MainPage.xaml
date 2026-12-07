@@ -5,7 +5,7 @@
              x:Class="JournalApp.MainPage"
              SafeAreaEdges="None"
              BackgroundColor="{AppThemeBinding Light=#FFF8F9, Dark=#181215}">
-    <!-- The background is a first-frame default only; PreferenceService.ApplyPlatformTheme repaints it from the generated palette so device colors reach the letterbox too. -->
+    <!-- The background here is only a design-time default; App.CreateWindow and PreferenceService.ApplyPlatformTheme paint it from the generated palette so device colors reach it too. -->
 
     <BlazorWebView HostPage="wwwroot/index.html" BlazorWebViewInitialized="OnBlazorWebViewInitialized">
         <BlazorWebView.RootComponents>
