@@ -21,7 +21,7 @@ public static class WorksheetData
         yield return new()
         {
             Title = "My Mental Health: Do I Need Help?",
-            Description = "Information about how to assess your mental health and determine if you need help. It provides examples of mild and severe symptoms, as well as self-care activities and options for professional help.",
+            Description = "Information about assessing your mental health and deciding if you need help. It provides examples of symptoms, self-care activities, and how to seek help.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help",
             Category = "Treatment",
         };
@@ -34,23 +34,30 @@ public static class WorksheetData
         };
         yield return new()
         {
-            Title = "Generalized Anxiety Disorder: When Worry Gets Out of Control",
+            Title = "Generalized Anxiety Disorder: What You Need to Know",
             Description = "Information about generalized anxiety disorder including common signs and symptoms, treatment options, and how to find help.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/generalized-anxiety-disorder-gad",
             Category = "Anxiety",
         };
         yield return new()
         {
-            Title = "Panic Disorder: When Fear Overwhelms",
+            Title = "Panic Disorder: What You Need to Know",
             Description = "Information about panic disorder, including common signs and symptoms, treatment options, and how to find help.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms",
             Category = "Anxiety",
         };
         yield return new()
         {
-            Title = "Social Anxiety Disorder: More Than Just Shyness",
+            Title = "Social Anxiety Disorder: What You Need to Know",
             Description = "Information about social anxiety disorder, including common signs and symptoms, treatment options, and how to find help.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/social-anxiety-disorder-more-than-just-shyness",
+            Category = "Anxiety",
+        };
+        yield return new()
+        {
+            Title = "Phobias and Phobia-Related Disorders",
+            Description = "Information about phobias and phobia-related disorders, including causes and treatments.",
+            SourceUri = "https://www.nimh.nih.gov/health/publications/phobias-and-phobia-related-disorders",
             Category = "Anxiety",
         };
         yield return new()
@@ -118,6 +125,13 @@ public static class WorksheetData
         };
         yield return new()
         {
+            Title = "The Teen Brain: 7 Things to Know",
+            Description = "Learn about how the teen brain grows, matures, and adapts to the world.",
+            SourceUri = "https://www.nimh.nih.gov/health/publications/the-teen-brain-7-things-to-know",
+            Category = "Children",
+        };
+        yield return new()
+        {
             Title = "Get Excited About Mental Health Research!",
             Description = "This printable coloring and activity book for children ages 8-12 has information about mental health research and paths to becoming a mental health researcher.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/get-excited-about-mental-health-research",
@@ -154,7 +168,7 @@ public static class WorksheetData
         yield return new()
         {
             Title = "Perinatal Depression",
-            Description = "Information about perinatal depression, including how it differs from the \"baby blues,\" causes, signs and symptoms, treatment options, and how you or a loved one can get help.",
+            Description = "Information about perinatal depression including signs and symptoms, treatment options, and how you or a loved one can get help.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/perinatal-depression",
             Category = "Depression",
         };
@@ -210,7 +224,7 @@ public static class WorksheetData
         yield return new()
         {
             Title = "PANS and PANDAS: Questions and Answers",
-            Description = "Information about the causes, signs and symptoms, diagnosis, and treatment of Pediatric Autoimmune Neuropsychiatric Disorders Associated with Streptococcal Infections (PANDAS).",
+            Description = "Information about the causes, symptoms, diagnosis, and treatment of Pediatric Acute-onset Neuropsychiatric Syndrome (PANS) and Pediatric Autoimmune Neuropsychiatric Disorders Associated with Streptococcal Infections (PANDAS).",
             SourceUri = "https://www.nimh.nih.gov/health/publications/pandas",
             Category = "OCD",
         };
@@ -238,21 +252,21 @@ public static class WorksheetData
         yield return new()
         {
             Title = "I’m So Stressed Out! Infographic",
-            Description = "Infographic about stress, anxiety, and ways to cope when feeling overwhelmed. It was developed for use on social media to highlight the \"I’m So Stressed Out!\" fact sheet.",
+            Description = "A brief social media graphic about stress, anxiety, and ways to cope when feeling overwhelmed.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/so-stressed-out-infographic",
             Category = "Stress",
         };
         yield return new()
         {
             Title = "Stand Up to Stress!",
-            Description = "Coloring and activity book for children ages 8-12 teaches kids about stress and anxiety and offers tips for coping in a healthy way.",
+            Description = "Free coloring and activity book that helps kids learn simple ways to manage stress and boost their mental well-being.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/stand-up-to-stress",
             Category = "Stress",
         };
         yield return new()
         {
             Title = "5 Action Steps to Help Someone Having Thoughts of Suicide",
-            Description = "Infographic presents five steps for helping someone in emotional pain: Ask, Keep Them Safe, Be There, Help Them Connect, and Stay Connected.",
+            Description = "Five steps for helping someone having thoughts of suicide: Ask, Be There, Help Keep Them Safe, Help Them Connect, and Follow Up.",
             SourceUri = "https://www.nimh.nih.gov/health/publications/5-action-steps-to-help-someone-having-thoughts-of-suicide",
             Category = "Suicide",
         };
