@@ -9,6 +9,11 @@ public partial class App : Application
 
     public static Window Window { get; private set; }
 
+    /// <summary>
+    /// Completes once the first page has rendered, which is when the native splash can let go.
+    /// </summary>
+    public static TaskCompletionSource FirstRender { get; } = new();
+
     public static (DateTimeOffset LeftAt, DateOnly LastDate)? IndexDateState { get; set; }
 
     public int LaunchCount
